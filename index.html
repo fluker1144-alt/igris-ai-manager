@@ -1,0 +1,149 @@
+
+
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>IGRIS AI Manager</title>
+
+<style>
+
+*{box-sizing:border-box}
+
+body{margin:0;background:#090909;color:white;font-family:Arial,sans-serif}
+
+header{padding:25px;background:#151515;border-bottom:1px solid #8b1010}
+
+h1{color:#e32636;margin:0;font-size:30px}
+
+small{color:#aaa}
+
+main{padding:18px;max-width:700px;margin:auto}
+
+.card{background:#171717;padding:18px;border-radius:14px;margin:15px 0;border:1px solid #333}
+
+h2{font-size:19px}
+
+button{background:#a90016;color:white;border:0;padding:14px;border-radius:9px;width:100%;font-weight:bold;margin-top:10px}
+
+select,input{width:100%;padding:13px;background:#252525;color:white;border:1px solid #555;border-radius:8px;margin-top:8px}
+
+.status{color:#32d583}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+<h1>IGRIS</h1>
+
+<small>YOUR AI CINEMATIC STUDIO</small>
+
+</header>
+
+<main>
+
+<div class="card">
+
+<h2>System Status</h2>
+
+<p class="status">● Dashboard online</p>
+
+<p>YouTube: Awaiting verified connection</p>
+
+</div>
+
+<div class="card">
+
+<h2>Create AI Movie</h2>
+
+<label>Language</label>
+
+<select id="lang"><option>Hindi</option><option>English</option><option>Both</option></select>
+
+<label>Movie Genre</label>
+
+<select id="genre">
+
+<option>Mafia / Gangster</option><option>Action</option>
+
+<option>Horror</option><option>Sci-Fi</option>
+
+<option>Fantasy</option><option>Superhero</option>
+
+<option>Mystery</option>
+
+</select>
+
+<label>Format</label>
+
+<select id="format"><option>Shorts</option><option>Long Movie</option></select>
+
+<label>Movie idea</label>
+
+<input id="idea" placeholder="Sheru Bhai's empire...">
+
+<button onclick="createMovie()">Generate Movie Script</button>
+
+</div>
+
+<div class="card">
+
+<h2>Movie Script</h2>
+
+<div id="result">Your generated script will appear here.</div>
+
+<button onclick="copyScript()">Copy Script</button>
+
+</div>
+
+<div class="card">
+
+<h2>Publishing Control</h2>
+
+<p>Public publishing requires your approval.</p>
+
+<p class="status">● Manual approval enabled</p>
+
+</div>
+
+</main>
+
+<script>
+
+function createMovie(){
+
+let l=document.getElementById('lang').value;
+
+let g=document.getElementById('genre').value;
+
+let f=document.getElementById('format').value;
+
+let idea=document.getElementById('idea').value||'Sheru Bhai builds a powerful empire';
+
+document.getElementById('result').innerText=
+
+`IGRIS MOVIE PROJECT\nLanguage: ${l}\nGenre: ${g}\nFormat: ${f}\n\nTITLE: THE RISE OF SHERU BHAI\n\nSTORY IDEA: ${idea}\n\nSCENE 1:\nA mysterious city at night. Sheru Bhai enters his empire. Everyone falls silent.\n\nSCENE 2:\nA powerful rival challenges him. Sheru Bhai responds with confidence and intelligence.\n\nSCENE 3:\nAn unexpected betrayal changes everything.\n\nENDING:\nSheru Bhai looks over the city. This empire has only just begun.\n\nCreate a full screenplay from this concept.`;
+
+}
+
+function copyScript(){
+
+let t=document.getElementById('result').innerText;
+
+if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>alert('Copied!'));
+
+}
+
+</script>
+
+</body>
+
+</html>
