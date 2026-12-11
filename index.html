@@ -5,6 +5,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#090910">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="IGRIS">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./igris-icon.svg" type="image/svg+xml">
 <title>IGRIS AI Manager</title>
 <style>
 :root{--bg:#090910;--panel:#151522;--line:#302b45;--purple:#a78bfa;--muted:#aaa5ba;--green:#55d6a1}
@@ -42,6 +47,8 @@ footer{text-align:center;color:#827b91;font-size:11px;padding:25px}
 <h1>IGRIS</h1>
 <p>PERSONAL YOUTUBE CONTENT MANAGER</p>
 <p class="good">● LOCAL WORKSPACE READY</p>
+<button id="installApp" class="secondary" style="max-width:190px;margin-top:12px">INSTALL IGRIS APP</button>
+<p id="pwaStatus" class="muted">Install IGRIS on your phone for quick access.</p>
 </header>
 <main>
 <section class="card">
@@ -490,5 +497,36 @@ $("uploadVideo").addEventListener("click", async () => {
 });
 
 </script>
+
+<script>
+let deferredInstallPrompt = null;
+window.addEventListener("beforeinstallprompt", event => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+});
+$("installApp").addEventListener("click", async () => {
+  const status = $("pwaStatus");
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    const choice = await deferredInstallPrompt.userChoice;
+    status.textContent = choice.outcome === "accepted" ? "IGRIS installation started." : "Installation was cancelled.";
+    deferredInstallPrompt = null;
+  } else if (/iphone|ipad|ipod/i.test(navigator.userAgent)) {
+    status.textContent = "On iPhone: open this page in Safari, tap Share, then choose Add to Home Screen.";
+  } else {
+    status.textContent = "Use your browser menu and choose Install app or Add to Home Screen.";
+  }
+});
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").then(() => {
+      $("pwaStatus").textContent = "IGRIS app ready. The dashboard shell can open offline; live AI and YouTube features need internet.";
+    }).catch(() => {
+      $("pwaStatus").textContent = "App install is available; offline setup could not be enabled in this browser.";
+    });
+  });
+}
+</script>
+
 </body>
 </html>
