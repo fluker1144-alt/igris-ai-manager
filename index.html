@@ -111,9 +111,18 @@ footer{text-align:center;color:#827b91;font-size:11px;padding:25px}
 
 <section class="card">
 <h2>YOUTUBE CONNECTION</h2>
-<p style="color:#ff7373">● Not connected</p>
-<div class="notice">
-YouTube login, analytics, video rendering and uploading require a secure backend and Google OAuth configuration. Never share your OAuth secrets or access tokens.
+<p id="ytConnection" class="muted">Checking secure backend connection...</p>
+<div id="ytChannel" class="item">Loading channel information...</div>
+<div class="grid">
+<div class="stat"><div class="num" id="ytSubscribers">—</div><div class="muted">Subscribers</div></div>
+<div class="stat"><div class="num" id="ytViews">—</div><div class="muted">Lifetime views</div></div>
+<div class="stat"><div class="num" id="ytVideos">—</div><div class="muted">Published videos</div></div>
+<div class="stat"><div class="num" id="yt28Views">—</div><div class="muted">Views in returned 28-day report</div></div>
+</div>
+<p id="ytAnalyticsNote" class="muted">Analytics will appear here when available.</p>
+<button class="secondary" id="refreshYouTube">REFRESH YOUTUBE DATA</button>
+<div class="notice" style="margin-top:12px">
+Public publishing remains disabled unless you explicitly approve it. Connecting YouTube does not authorize automatic public uploads.
 </div>
 </section>
 
@@ -310,26 +319,57 @@ if($(id))$(id).value=settings[id];
 });
 
 render();
-  <script>
-fetch("https://igris-ai-backend.onrender.com/api/health")
-  .then(response => {
-    if (!response.ok) throw new Error("Backend unavailable");
-    return response.json();
-  })
-  .then(data => {
-    const section = [...document.querySelectorAll(".card")]
-      .find(card => card.querySelector("h2")?.textContent.includes("YOUTUBE CONNECTION"));
 
-    if (section) {
-      const status = document.createElement("p");
-      status.className = "good";
-      status.textContent = "● Backend online — " + data.publishing;
-      section.appendChild(status);
+const IGRIS_API = "https://igris-ai-backend.onrender.com";
+
+async function loadYouTubeData() {
+  const status = $("ytConnection");
+  const channelBox = $("ytChannel");
+  status.textContent = "Connecting to IGRIS backend...";
+  channelBox.textContent = "Loading channel information...";
+
+  try {
+    const healthResponse = await fetch(IGRIS_API + "/api/health", {cache:"no-store"});
+    if (!healthResponse.ok) throw new Error("Backend health check failed");
+    const health = await healthResponse.json();
+    status.textContent = "● Backend online — " + health.publishing;
+    status.className = "good";
+
+    const channelResponse = await fetch(IGRIS_API + "/api/channel", {cache:"no-store"});
+    const channelData = await channelResponse.json();
+    if (!channelResponse.ok || !channelData.success) {
+      throw new Error(channelData.error || "Could not load YouTube channel");
     }
-  })
-  .catch(error => {
-    console.log("IGRIS backend is unavailable.", error);
-  });
+
+    const channel = channelData.channel;
+    channelBox.textContent = channel.title + (channel.customUrl ? " · " + channel.customUrl : "");
+    $("ytSubscribers").textContent = Number(channel.subscribers || 0).toLocaleString();
+    $("ytViews").textContent = Number(channel.views || 0).toLocaleString();
+    $("ytVideos").textContent = Number(channel.videoCount || 0).toLocaleString();
+
+    const analyticsResponse = await fetch(IGRIS_API + "/api/analytics", {cache:"no-store"});
+    const analytics = await analyticsResponse.json();
+    if (!analyticsResponse.ok || !analytics.success) {
+      $("yt28Views").textContent = "—";
+      $("ytAnalyticsNote").textContent = analytics.error || "Analytics unavailable.";
+      return;
+    }
+
+    const headers = analytics.columnHeaders || [];
+    const viewsIndex = headers.findIndex(item => item.name === "views");
+    const totalViews = (analytics.rows || []).reduce((sum, row) => sum + Number(row[viewsIndex] || 0), 0);
+    $("yt28Views").textContent = totalViews.toLocaleString();
+    $("ytAnalyticsNote").textContent = "Daily analytics loaded: " + analytics.period.startDate + " to " + analytics.period.endDate + ".";
+  } catch (error) {
+    status.textContent = "● YouTube data unavailable — " + error.message;
+    status.className = "muted";
+    channelBox.textContent = "Check backend connection and try refreshing.";
+    console.error("IGRIS YouTube dashboard error:", error);
+  }
+}
+
+$("refreshYouTube").addEventListener("click", loadYouTubeData);
+loadYouTubeData();
 </script>
 </body>
 </html>
