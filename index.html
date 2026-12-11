@@ -312,8 +312,7 @@ if($(id))$(id).value=settings[id];
 render();
 </script>
 </body>
-  
-<script>
+  <script>
 fetch("https://igris-ai-backend.onrender.com/api/health")
   .then(response => {
     if (!response.ok) throw new Error("Backend unavailable");
