@@ -130,11 +130,14 @@ footer{text-align:center;color:#a6a6a6;font-size:11px;padding:25px}
 </section>
 
 <section class="card">
-<h2>EXPORT YOUR WORK</h2>
+<h2>PROJECT BACKUP AND SYNC</h2>
+<p class="muted">Back up your projects privately to Supabase and restore them on another device. Enter your owner key in AI Production Studio first.</p>
 <div class="row">
+<button class="secondary" id="syncProjects">SYNC PROJECTS TO SECURE CLOUD</button>
 <button class="secondary" id="exportQueue">EXPORT ALL IDEAS</button>
 <button class="secondary" id="exportApproved">EXPORT APPROVED</button>
 </div>
+<p id="cloudSyncStatus" class="muted">Cloud backup has not been run yet. Local projects remain on this device.</p>
 </section>
 
 <section class="card">
@@ -465,6 +468,41 @@ $("saveAiOutput").addEventListener("click", () => {
   persist();
   status.textContent = "Saved to your Projects and Owner Approval Queue on this device.";
 });
+
+
+async function syncProjectsWithCloud() {
+  const key = $("ownerKey").value.trim();
+  const status = $("cloudSyncStatus");
+  if (!key) { status.textContent = "Enter your owner key in AI Production Studio first."; return; }
+  $("syncProjects").disabled = true;
+  status.textContent = "Connecting to your private project backup...";
+  try {
+    const headers = { "x-igris-owner-key": key };
+    const remoteResponse = await fetch(IGRIS_API + "/api/projects", { headers, cache: "no-store" });
+    const remote = await remoteResponse.json();
+    if (!remoteResponse.ok || !remote.success) throw new Error(remote.error || "Could not load cloud projects.");
+    const merged = new Map();
+    (remote.projects || []).forEach(project => merged.set(String(project.id), project));
+    ideas.forEach(project => merged.set(String(project.id), project));
+    const combined = [...merged.values()].sort((a,b) => Number(b.id) - Number(a.id)).slice(0,100);
+    const saveResponse = await fetch(IGRIS_API + "/api/projects", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json", "x-igris-owner-key": key },
+      body: JSON.stringify({ projects: combined })
+    });
+    const saved = await saveResponse.json();
+    if (!saveResponse.ok || !saved.success) throw new Error(saved.error || "Cloud backup failed.");
+    ideas = combined;
+    localStorage.setItem("igris_v2_ideas", JSON.stringify(ideas));
+    render();
+    status.textContent = "Secure cloud sync complete · " + ideas.length + " projects backed up. You can restore them on another device using the same owner key.";
+  } catch (error) {
+    status.textContent = "Cloud sync unavailable: " + error.message + " Your local projects are unchanged.";
+  } finally {
+    $("syncProjects").disabled = false;
+  }
+}
+$("syncProjects").addEventListener("click", syncProjectsWithCloud);
 
 $("uploadVideo").addEventListener("click", async () => {
   const key = $("ownerKey").value.trim();
