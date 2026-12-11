@@ -111,6 +111,9 @@ footer{text-align:center;color:#a6a6a6;font-size:11px;padding:25px}
 <p class="muted">Real AI story, screenplay, metadata and scene-prompt generation. AI availability is checked from the secure backend; the API key stays private in Render.</p>
 <label>Story concept</label>
 <textarea id="aiIdea" rows="4" maxlength="3000" style="width:100%;padding:12px;border-radius:9px;border:1px solid #555555;background:#1c1c1c;color:white;font:14px Arial" placeholder="Example: Sheru Bhai discovers a traitor inside his empire..."></textarea>
+<button id="oneClickProduction">ONE-CLICK: CREATE COMPLETE PRODUCTION PACKAGE</button>
+<p class="muted">IGRIS checks India YouTube popular videos, then creates an original story, full screenplay, scene prompts, voiceover, SEO metadata and thumbnail prompt in one run.</p>
+<p id="oneClickStatus" class="muted">Ready when you are. Video rendering is a separate capability and is not yet enabled.</p>
 <div class="row">
 <button class="secondary" data-ai-kind="story">GENERATE STORY</button>
 <button class="secondary" data-ai-kind="script">WRITE SCREENPLAY</button>
@@ -174,7 +177,7 @@ Public publishing remains disabled unless you explicitly approve it. Connecting 
 <option value="public">Public — visible to everyone</option>
 </select>
 <label style="display:flex;align-items:center;gap:9px"><input id="publicApproval" type="checkbox" style="width:auto"> I explicitly approve publishing this video publicly now.</label>
-<button id="uploadVideo">UPLOAD VIDEO TO YOUTUBE</button>
+<button id="uploadVideo">PUBLISH VIDEO TO YOUTUBE</button>
 <p id="uploadStatus" class="muted">No upload started.</p>
 </section>
 
@@ -430,7 +433,7 @@ document.querySelectorAll("[data-ai-kind]").forEach(button => {
     const key = $("ownerKey").value.trim();
     const idea = $("aiIdea").value.trim();
     const output = $("aiOutput");
-    if (!key) { output.textContent = "Enter your IGRIS owner key in the YouTube upload section first."; return; }
+    if (!key) { output.textContent = "Enter your IGRIS owner key above first."; return; }
     if (!idea) { output.textContent = "Enter a story concept first."; return; }
     document.querySelectorAll("[data-ai-kind]").forEach(b => b.disabled = true);
     output.textContent = "IGRIS is generating your content. Please wait...";
@@ -450,6 +453,50 @@ document.querySelectorAll("[data-ai-kind]").forEach(button => {
       document.querySelectorAll("[data-ai-kind]").forEach(b => b.disabled = false);
     }
   });
+});
+$("oneClickProduction").addEventListener("click", async () => {
+  const key = $("ownerKey").value.trim();
+  const status = $("oneClickStatus");
+  const output = $("aiOutput");
+  if (!key) { status.textContent = "Enter your private owner key above first."; return; }
+  const buttons = [$("oneClickProduction"), ...document.querySelectorAll("[data-ai-kind]")];
+  buttons.forEach(button => button.disabled = true);
+  try {
+    status.textContent = "Step 1 of 2 · Checking popular YouTube videos in India...";
+    let trendContext = "Trend feed unavailable; create a fresh original idea based on broad audience interests.";
+    let suggestedIdea = $("aiIdea").value.trim();
+    try {
+      const trendResponse = await fetch(IGRIS_API + "/api/trends", { headers: { "x-igris-owner-key": key }, cache: "no-store" });
+      const trendData = await trendResponse.json();
+      if (trendResponse.ok && trendData.success && trendData.trends.length) {
+        trendContext = trendData.trends.slice(0, 12).map((item, index) => (index + 1) + ". " + item.title + " | category " + item.categoryId + " | views " + item.views).join("\n");
+        if (!suggestedIdea) suggestedIdea = "Invent an original, high-retention cinematic YouTube story inspired by broad themes currently popular in India. Do not copy any trending video. Use the channel genre and original characters.";
+      }
+    } catch (trendError) { console.warn("Trend feed unavailable:", trendError); }
+    status.textContent = "Step 2 of 2 · Creating the complete story, screenplay, scenes, voiceover and YouTube pack...";
+    output.textContent = "IGRIS AI is building your production package. Keep this page open...";
+    const response = await fetch(IGRIS_API + "/api/ai/generate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-igris-owner-key": key },
+      body: JSON.stringify({ kind: "complete", idea: suggestedIdea || "Choose a strong original story concept based on the current India YouTube trend signals.", language: $("language").value, format: $("format").value, genre: $("genre").value, trendContext })
+    });
+    const result = await response.json();
+    if (!response.ok || !result.success) throw new Error(result.error || "Production package generation failed.");
+    output.textContent = result.text;
+    window.igrisLastAiKind = "complete production package";
+    const titleMatch = result.text.match(/(?:ORIGINAL TITLE|TITLE)\s*:?\s*([^\n]+)/i);
+    const descriptionMatch = result.text.match(/DESCRIPTION\s*:?\s*([\s\S]*?)(?=\n\s*(?:9\.?\s*TAGS|TAGS|HASHTAGS|THUMBNAIL PROMPT)\b)/i);
+    const title = titleMatch ? titleMatch[1].replace(/^\*+|\*+$/g, "").trim().slice(0, 100) : "IGRIS AI Original Film";
+    if (title && $("uploadTitle")) $("uploadTitle").value = title;
+    if (descriptionMatch && $("uploadDescription")) $("uploadDescription").value = descriptionMatch[1].trim().slice(0, 5000);
+    ideas.unshift({ id: Date.now(), title, logline: "Trend-informed complete production package · " + new Date().toLocaleString(), genre: $("genre").value, language: $("language").value, format: $("format").value, content: result.text, trendContext, status: "Production package ready — video render required" });
+    persist();
+    status.textContent = "Complete AI production package saved. Title and description copied into the YouTube upload form. A rendered video file is still required before publishing.";
+    $("saveAiStatus").textContent = "Complete production package saved to this device. Use cloud sync to back it up."; 
+  } catch (error) {
+    status.textContent = "One-click production failed: " + error.message;
+    output.textContent = "IGRIS could not finish the package: " + error.message;
+  } finally { buttons.forEach(button => button.disabled = false); }
 });
 $("copyAiOutput").addEventListener("click", async () => {
   try { await navigator.clipboard.writeText($("aiOutput").textContent); $("copyAiOutput").textContent = "COPIED"; }
