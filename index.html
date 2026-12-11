@@ -312,4 +312,26 @@ if($(id))$(id).value=settings[id];
 render();
 </script>
 </body>
+  
+<script>
+fetch("https://igris-ai-backend.onrender.com/api/health")
+  .then(response => {
+    if (!response.ok) throw new Error("Backend unavailable");
+    return response.json();
+  })
+  .then(data => {
+    const section = [...document.querySelectorAll(".card")]
+      .find(card => card.querySelector("h2")?.textContent.includes("YOUTUBE CONNECTION"));
+
+    if (section) {
+      const status = document.createElement("p");
+      status.className = "good";
+      status.textContent = "● Backend online — " + data.publishing;
+      section.appendChild(status);
+    }
+  })
+  .catch(() => {
+    console.log("IGRIS backend is unavailable.");
+  });
+</script>
 </html>
