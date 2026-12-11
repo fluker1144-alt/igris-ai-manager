@@ -110,7 +110,7 @@ footer{text-align:center;color:#827b91;font-size:11px;padding:25px}
 <button class="secondary" data-ai-kind="metadata">YOUTUBE SEO PACK</button>
 </div>
 <div id="aiOutput" class="item" style="white-space:pre-wrap;line-height:1.55">AI output will appear here.</div>
-<button class="secondary" id="copyAiOutput">COPY AI OUTPUT</button>
+<div class="row"><button class="secondary" id="copyAiOutput">COPY AI OUTPUT</button><button class="secondary" id="saveAiOutput">SAVE TO PROJECTS</button></div><p id="saveAiStatus" class="muted">Generated work is not saved until you tap Save to Projects.</p>
 </section>
 
 <section class="card">
@@ -308,6 +308,7 @@ $("queue").innerHTML=ideas.length?ideas.map(x=>
 "<div class='item'>"+
 "<h3>"+safe(x.title)+"</h3>"+
 "<p class='muted'>"+safe(x.logline)+"</p>"+
+(x.content ? "<details><summary>OPEN SAVED AI CONTENT</summary><pre style='white-space:pre-wrap;line-height:1.5'>"+safe(x.content)+"</pre></details>" : "")+
 "<span class='pill'>"+safe(x.status)+"</span>"+
 "<div class='row'>"+
 "<button class='secondary' data-action='approve' data-id='"+x.id+"'>APPROVE</button>"+
@@ -430,6 +431,7 @@ document.querySelectorAll("[data-ai-kind]").forEach(button => {
       });
       const result = await response.json();
       if (!response.ok || !result.success) throw new Error(result.error || "AI generation failed.");
+      window.igrisLastAiKind = button.dataset.aiKind;
       output.textContent = result.text;
     } catch (error) {
       output.textContent = "AI generation unavailable: " + error.message;
@@ -441,6 +443,19 @@ document.querySelectorAll("[data-ai-kind]").forEach(button => {
 $("copyAiOutput").addEventListener("click", async () => {
   try { await navigator.clipboard.writeText($("aiOutput").textContent); $("copyAiOutput").textContent = "COPIED"; }
   catch { $("copyAiOutput").textContent = "Select and copy the text manually."; }
+});
+
+$("saveAiOutput").addEventListener("click", () => {
+  const idea = $("aiIdea").value.trim();
+  const content = $("aiOutput").textContent.trim();
+  const status = $("saveAiStatus");
+  if (!idea || !content || content === "AI output will appear here." || content.startsWith("IGRIS is generating") || content.startsWith("AI generation unavailable")) {
+    status.textContent = "Generate successful AI content first, then save it."; return;
+  }
+  const kind = window.igrisLastAiKind || "AI production output";
+  ideas.unshift({ id: Date.now(), title: idea.slice(0, 90), logline: "Saved " + kind + " · " + new Date().toLocaleString(), genre: $("genre").value, language: $("language").value, format: $("format").value, content, status: "Pending approval" });
+  persist();
+  status.textContent = "Saved to your Projects and Owner Approval Queue on this device.";
 });
 
 $("uploadVideo").addEventListener("click", async () => {
