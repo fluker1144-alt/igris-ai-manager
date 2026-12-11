@@ -126,6 +126,29 @@ Public publishing remains disabled unless you explicitly approve it. Connecting 
 </div>
 </section>
 
+
+<section class="card">
+<h2>YOUTUBE VIDEO UPLOAD</h2>
+<p class="muted">Upload a finished video to your connected channel. Private is the default. Public uploads require a separate confirmation.</p>
+<label>IGRIS owner key</label>
+<input id="ownerKey" type="password" autocomplete="off" placeholder="Enter your private owner key">
+<label>Video title (required)</label>
+<input id="uploadTitle" maxlength="100" placeholder="Enter video title">
+<label>Description</label>
+<textarea id="uploadDescription" maxlength="5000" rows="4" style="width:100%;padding:12px;border-radius:9px;border:1px solid #403954;background:#211f30;color:white;font:14px Arial" placeholder="Video description"></textarea>
+<label>Choose finished video file</label>
+<input id="videoFile" type="file" accept="video/*">
+<label>Upload visibility</label>
+<select id="uploadPrivacy">
+<option value="private">Private — only you can view</option>
+<option value="unlisted">Unlisted — link only</option>
+<option value="public">Public — visible to everyone</option>
+</select>
+<label style="display:flex;align-items:center;gap:9px"><input id="publicApproval" type="checkbox" style="width:auto"> I explicitly approve publishing this video publicly now.</label>
+<button id="uploadVideo">UPLOAD VIDEO TO YOUTUBE</button>
+<p id="uploadStatus" class="muted">No upload started.</p>
+</section>
+
 <section class="card">
 <h2>SAFETY SYSTEM</h2>
 <div class="item">🟢 Owner approval gate: ON</div>
@@ -370,6 +393,38 @@ async function loadYouTubeData() {
 
 $("refreshYouTube").addEventListener("click", loadYouTubeData);
 loadYouTubeData();
+
+$("uploadVideo").addEventListener("click", async () => {
+  const key = $("ownerKey").value.trim();
+  const file = $("videoFile").files[0];
+  const title = $("uploadTitle").value.trim();
+  const privacyStatus = $("uploadPrivacy").value;
+  const publicApproved = $("publicApproval").checked;
+  const status = $("uploadStatus");
+  if (!key || !file || !title) { status.textContent = "Enter your owner key, title, and choose a video file."; return; }
+  if (privacyStatus === "public" && !publicApproved) { status.textContent = "Tick the separate public publishing approval box first."; return; }
+  if (file.size > 512 * 1024 * 1024) { status.textContent = "File exceeds the 512 MB upload limit."; return; }
+  const body = new FormData();
+  body.append("video", file);
+  body.append("title", title);
+  body.append("description", $("uploadDescription").value);
+  body.append("privacyStatus", privacyStatus);
+  body.append("publicApproved", String(publicApproved));
+  status.textContent = "Uploading video. Keep this page open; large files may take time.";
+  $("uploadVideo").disabled = true;
+  try {
+    const response = await fetch(IGRIS_API + "/api/videos/upload", { method: "POST", headers: { "x-igris-owner-key": key }, body });
+    const result = await response.json();
+    if (!response.ok || !result.success) throw new Error(result.error || "Upload failed.");
+    status.textContent = "Upload successful: " + result.video.title + " · " + result.video.privacyStatus + " · " + result.video.url;
+    $("videoFile").value = "";
+  } catch (error) {
+    status.textContent = "Upload error: " + error.message;
+  } finally {
+    $("uploadVideo").disabled = false;
+  }
+});
+
 </script>
 </body>
 </html>
