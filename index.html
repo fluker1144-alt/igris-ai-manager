@@ -95,6 +95,24 @@ footer{text-align:center;color:#827b91;font-size:11px;padding:25px}
 <div id="storyOutput" class="item hidden"></div>
 </section>
 
+
+<section class="card">
+<h2>IGRIS AI PRODUCTION STUDIO</h2>
+<p class="muted">Real AI story, screenplay, metadata and scene-prompt generation. Requires your Gemini API key to be configured privately in Render.</p>
+<label>Story concept</label>
+<textarea id="aiIdea" rows="4" maxlength="3000" style="width:100%;padding:12px;border-radius:9px;border:1px solid #403954;background:#211f30;color:white;font:14px Arial" placeholder="Example: Sheru Bhai discovers a traitor inside his empire..."></textarea>
+<div class="row">
+<button class="secondary" data-ai-kind="story">GENERATE STORY</button>
+<button class="secondary" data-ai-kind="script">WRITE SCREENPLAY</button>
+</div>
+<div class="row">
+<button class="secondary" data-ai-kind="scenes">CREATE SCENE PROMPTS</button>
+<button class="secondary" data-ai-kind="metadata">YOUTUBE SEO PACK</button>
+</div>
+<div id="aiOutput" class="item" style="white-space:pre-wrap;line-height:1.55">AI output will appear here.</div>
+<button class="secondary" id="copyAiOutput">COPY AI OUTPUT</button>
+</section>
+
 <section class="card">
 <h2>OWNER APPROVAL QUEUE</h2>
 <p class="muted">Approval here means approval for production only. It does not publish a video.</p>
@@ -393,6 +411,37 @@ async function loadYouTubeData() {
 
 $("refreshYouTube").addEventListener("click", loadYouTubeData);
 loadYouTubeData();
+
+
+document.querySelectorAll("[data-ai-kind]").forEach(button => {
+  button.addEventListener("click", async () => {
+    const key = $("ownerKey").value.trim();
+    const idea = $("aiIdea").value.trim();
+    const output = $("aiOutput");
+    if (!key) { output.textContent = "Enter your IGRIS owner key in the YouTube upload section first."; return; }
+    if (!idea) { output.textContent = "Enter a story concept first."; return; }
+    document.querySelectorAll("[data-ai-kind]").forEach(b => b.disabled = true);
+    output.textContent = "IGRIS is generating your content. Please wait...";
+    try {
+      const response = await fetch(IGRIS_API + "/api/ai/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-igris-owner-key": key },
+        body: JSON.stringify({ kind: button.dataset.aiKind, idea, language: $("language").value, format: $("format").value, genre: $("genre").value })
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error(result.error || "AI generation failed.");
+      output.textContent = result.text;
+    } catch (error) {
+      output.textContent = "AI generation unavailable: " + error.message;
+    } finally {
+      document.querySelectorAll("[data-ai-kind]").forEach(b => b.disabled = false);
+    }
+  });
+});
+$("copyAiOutput").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText($("aiOutput").textContent); $("copyAiOutput").textContent = "COPIED"; }
+  catch { $("copyAiOutput").textContent = "Select and copy the text manually."; }
+});
 
 $("uploadVideo").addEventListener("click", async () => {
   const key = $("ownerKey").value.trim();
