@@ -105,6 +105,9 @@ footer{text-align:center;color:#a6a6a6;font-size:11px;padding:25px}
 
 <section class="card">
 <h2>IGRIS AI PRODUCTION STUDIO</h2>
+<label>IGRIS owner key (also used for uploads)</label>
+<input id="ownerKey" type="password" autocomplete="off" placeholder="Enter your private owner key">
+<p class="muted">Your key is used only for protected requests and is not saved in browser storage. Never share it in chat.</p>
 <p class="muted">Real AI story, screenplay, metadata and scene-prompt generation. AI availability is checked from the secure backend; the API key stays private in Render.</p>
 <label>Story concept</label>
 <textarea id="aiIdea" rows="4" maxlength="3000" style="width:100%;padding:12px;border-radius:9px;border:1px solid #555555;background:#1c1c1c;color:white;font:14px Arial" placeholder="Example: Sheru Bhai discovers a traitor inside his empire..."></textarea>
@@ -154,9 +157,7 @@ Public publishing remains disabled unless you explicitly approve it. Connecting 
 
 <section class="card">
 <h2>YOUTUBE VIDEO UPLOAD</h2>
-<p class="muted">Upload a finished video to your connected channel. Private is the default. Public uploads require a separate confirmation.</p>
-<label>IGRIS owner key</label>
-<input id="ownerKey" type="password" autocomplete="off" placeholder="Enter your private owner key">
+<p class="muted">Upload a finished video to your connected channel. Use the owner key in AI Production Studio. Private is the default. Public uploads require a separate confirmation.</p>
 <label>Video title (required)</label>
 <input id="uploadTitle" maxlength="100" placeholder="Enter video title">
 <label>Description</label>
