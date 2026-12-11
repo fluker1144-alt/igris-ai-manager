@@ -3,85 +3,70 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>IGRIS AI MANAGER</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090910">
+<title>IGRIS AI Manager</title>
 <style>
+:root{--bg:#090910;--panel:#151522;--line:#302b45;--purple:#a78bfa;--muted:#aaa5ba;--green:#55d6a1}
 *{box-sizing:border-box}
-body{margin:0;background:#080a10;color:#fff;font-family:Arial,sans-serif}
-header{padding:22px;background:#111522;border-bottom:1px solid #292e40}
-h1{margin:0;color:#a78bfa;letter-spacing:3px}
-.sub{color:#999;font-size:12px;margin-top:7px}
-main{padding:16px;max-width:850px;margin:auto}
-.card{background:#131725;border:1px solid #292f43;border-radius:14px;padding:18px;margin:14px 0}
-h2{font-size:17px;color:#c4b5fd;margin-top:0}
-.stat{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.number{font-size:26px;color:#a78bfa;font-weight:bold}
-.small{color:#aaa;font-size:12px}
-button,select,input{width:100%;padding:13px;margin:7px 0;border-radius:9px;border:1px solid #383d50;background:#202638;color:white;font-size:14px}
-button{background:#7047dc;border:0;font-weight:bold;cursor:pointer}
-button.secondary{background:#252d40}
-button.danger{background:#8e303d}
-button:active{opacity:.7}
-.status{color:#facc15}
-.item{padding:12px;background:#202638;border-radius:9px;margin:10px 0}
-footer{text-align:center;padding:25px;color:#777;font-size:12px}
+body{margin:0;background:var(--bg);color:#f7f4ff;font:15px Arial,sans-serif}
+header{padding:22px 16px;background:#11111d;border-bottom:1px solid var(--line)}
+header h1{margin:0;color:var(--purple);letter-spacing:5px;font-size:30px}
+header p{margin:6px 0 0;color:var(--muted);font-size:12px}
+main{max-width:900px;margin:auto;padding:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:17px;margin:14px 0}
+h2{font-size:17px;color:#d4c5ff;margin:0 0 13px}
+.muted{color:var(--muted);font-size:12px;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat{background:#211d30;border-radius:10px;padding:12px}
+.num{font-size:26px;color:var(--purple);font-weight:bold}
+label{display:block;font-size:13px;margin:12px 0 5px}
+input,select,button{width:100%;padding:12px;border-radius:9px;border:1px solid #403954;background:#211f30;color:white;font-size:14px}
+button{background:#7047dc;border:0;font-weight:bold;margin-top:9px}
+button.secondary{background:#302b40}
+button.danger{background:#71313d}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row button{flex:1;min-width:120px}
+.item{background:#211f30;border:1px solid #39334c;border-radius:10px;padding:12px;margin:10px 0}
+.item h3{font-size:15px;margin:0 0 8px}
+.pill{display:inline-block;background:#332a4b;color:#d7c6ff;padding:4px 8px;border-radius:20px;font-size:11px;margin:3px}
+.notice{border-left:3px solid #d9a441;padding:10px;background:#292316;color:#f1dba7;font-size:12px;line-height:1.5}
+.good{color:var(--green)}
+.hidden{display:none}
+footer{text-align:center;color:#827b91;font-size:11px;padding:25px}
+@media(max-width:560px){main{padding:9px}.card{padding:14px}}
 </style>
 </head>
 <body>
-
 <header>
 <h1>IGRIS</h1>
-<div class="sub">YOUR PERSONAL YOUTUBE AI MANAGER</div>
-<div class="sub">SYSTEM STATUS: <span style="color:#4ade80">ONLINE</span></div>
+<p>PERSONAL YOUTUBE CONTENT MANAGER</p>
+<p class="good">● LOCAL WORKSPACE READY</p>
 </header>
-
 <main>
-
-<div class="card">
+<section class="card">
 <h2>COMMAND CENTER</h2>
-<div class="stat">
-<div><div class="number" id="ideas">0</div><div class="small">Ideas generated</div></div>
-<div><div class="number" id="pending">0</div><div class="small">Pending approvals</div></div>
+<div class="grid">
+<div class="stat"><div class="num" id="ideaCount">0</div><div class="muted">Ideas created</div></div>
+<div class="stat"><div class="num" id="pendingCount">0</div><div class="muted">Awaiting approval</div></div>
 </div>
-</div>
+</section>
 
-<div class="card">
-<h2>CHANNEL CONFIGURATION</h2>
-<label>Content format</label>
+<section class="card">
+<h2>CHANNEL SETTINGS</h2>
+<label>Video format</label>
 <select id="format">
-<option>AI decides</option>
+<option>Both Shorts and long films</option>
 <option>Shorts</option>
 <option>Long cinematic films</option>
-<option>Both Shorts and long films</option>
 </select>
-
 <label>Language</label>
 <select id="language">
 <option>Hindi and English</option>
 <option>Hindi</option>
 <option>English</option>
 </select>
-
-<label>Upload frequency</label>
-<select id="frequency">
-<option>AI decides</option>
-<option>Daily</option>
-<option>3 times a week</option>
-<option>Weekly</option>
-</select>
-
-<label>Publishing mode</label>
-<select id="publishing">
-<option>Approval required before publishing</option>
-<option>Private uploads only</option>
-</select>
-<button onclick="saveSettings()">SAVE CONFIGURATION</button>
-<p class="small" id="settingsStatus">Settings are stored on this device.</p>
-</div>
-
-<div class="card">
-<h2>AI CONTENT STUDIO</h2>
-<label>Choose genre</label>
+<label>Genre</label>
 <select id="genre">
 <option>AI decides</option>
 <option>Sheru Bhai Mafia Universe</option>
@@ -92,106 +77,239 @@ footer{text-align:center;padding:25px;color:#777;font-size:12px}
 <option>Fantasy</option>
 <option>Superhero</option>
 </select>
-<button onclick="generateIdea()">GENERATE FILM IDEA</button>
-<div id="ideaOutput" class="item" style="display:none"></div>
-</div>
+<label>Publishing rule</label>
+<select id="publishing">
+<option>Owner approval required — always</option>
+<option>Private upload only — approval required</option>
+</select>
+<button id="saveSettings">SAVE SETTINGS</button>
+<p id="settingsMsg" class="muted">Settings saved on this device.</p>
+</section>
 
-<div class="card">
-<h2>CONTENT APPROVAL CENTER</h2>
-<p class="small">New content ideas must be reviewed before publishing.</p>
-<div id="queue"><p class="small">No pending content.</p></div>
-</div>
+<section class="card">
+<h2>STORY AND VIDEO PLANNER</h2>
+<p class="muted">Create original story outlines and scene plans.</p>
+<label>Enter your story idea (optional)</label>
+<input id="seed" placeholder="Sheru Bhai faces a betrayal in Mumbai">
+<button id="generate">CREATE STORY PLAN</button>
+<div id="storyOutput" class="item hidden"></div>
+</section>
 
-<div class="card">
+<section class="card">
+<h2>OWNER APPROVAL QUEUE</h2>
+<p class="muted">Approval here means approval for production only. It does not publish a video.</p>
+<div id="queue"><p class="muted">No ideas yet.</p></div>
+</section>
+
+<section class="card">
+<h2>EXPORT YOUR WORK</h2>
+<div class="row">
+<button class="secondary" id="exportQueue">EXPORT ALL IDEAS</button>
+<button class="secondary" id="exportApproved">EXPORT APPROVED</button>
+</div>
+</section>
+
+<section class="card">
 <h2>YOUTUBE CONNECTION</h2>
-<p class="small">Connect your YouTube account to enable channel analytics and uploads.</p>
-<p class="status" id="ytStatus">● Not connected</p>
-<button class="secondary" onclick="alert('YouTube OAuth and secure backend setup are required before account connection.')">CONNECT YOUTUBE</button>
+<p style="color:#ff7373">● Not connected</p>
+<div class="notice">
+YouTube login, analytics, video rendering and uploading require a secure backend and Google OAuth configuration. Never share your OAuth secrets or access tokens.
 </div>
+</section>
 
-<div class="card">
-<h2>IGRIS SYSTEM</h2>
-<div class="item">AI Planning: Ready</div>
-<div class="item">Content Ideas: Available</div>
-<div class="item">Approval Protection: Enabled</div>
-<div class="item">Paid Services: Disabled</div>
-<button class="danger" onclick="if(confirm('Clear all saved IGRIS data?')){localStorage.clear();location.reload()}">RESET SYSTEM</button>
-</div>
-
+<section class="card">
+<h2>SAFETY SYSTEM</h2>
+<div class="item">🟢 Owner approval gate: ON</div>
+<div class="item">🟢 Paid services: OFF</div>
+<div class="item">🟢 Public auto-publishing: DISABLED</div>
+<button class="danger" id="reset">RESET LOCAL DATA</button>
+</section>
 </main>
-
-<footer>
-IGRIS AI MANAGER · FREE-FIRST EDITION<br>
-Your vision. Your channel. Your approval.
-</footer>
+<footer>IGRIS · Your channel. Your decisions. Your approval.</footer>
 
 <script>
-let queue=JSON.parse(localStorage.getItem('igrisQueue')||'[]');
-let count=Number(localStorage.getItem('igrisIdeas')||0);
+const $=id=>document.getElementById(id);
+const read=(key,defaultValue)=>{
+try{return JSON.parse(localStorage.getItem(key))??defaultValue}
+catch{return defaultValue}
+};
 
-const stories=[
-["Sheru Bhai: The Rise of an Empire","A mysterious billionaire lion-faced gangster builds an empire while a hidden enemy threatens his kingdom."],
-["Sheru Bhai: The Last Warning","An unexpected betrayal forces Sheru Bhai to protect everything he has built."],
-["The Last Human","In a futuristic world controlled by machines, one human discovers a secret that could change everything."],
-["The Haunted Mansion","A group of explorers enters an abandoned mansion and discovers a mystery buried for generations."],
-["The Secret Kingdom","An ordinary young man discovers a forgotten kingdom with extraordinary powers."]
-];
+let ideas=read("igris_v2_ideas",[]);
+let settings=read("igris_v2_settings",{
+format:"Both Shorts and long films",
+language:"Hindi and English",
+genre:"AI decides",
+publishing:"Owner approval required — always"
+});
 
-function update(){
-document.getElementById('ideas').textContent=count;
-document.getElementById('pending').textContent=queue.length;
-document.getElementById('queue').innerHTML=queue.length?queue.map((x,i)=>`
-<div class="item">
-<strong>${x.title}</strong>
-<p class="small">${x.description}</p>
-<p class="small">Status: ${x.status}</p>
-<button onclick="approve(${i})">APPROVE IDEA</button>
-<button class="danger" onclick="removeIdea(${i})">REJECT</button>
-</div>`).join(''):'<p class="small">No pending content.</p>';
-}
-
-function generateIdea(){
-let genre=document.getElementById('genre').value;
-let language=document.getElementById('language').value;
-let format=document.getElementById('format').value;
-let story=stories[Math.floor(Math.random()*stories.length)];
-let title=genre.includes('Sheru')?story[0]:story[0];
-let description=story[1]+' Genre: '+genre+'. Language: '+language+'. Format: '+format+'.';
-let item={title,description,status:'Pending approval'};
-queue.unshift(item);
-count++;
-localStorage.setItem('igrisQueue',JSON.stringify(queue));
-localStorage.setItem('igrisIdeas',count);
-document.getElementById('ideaOutput').style.display='block';
-document.getElementById('ideaOutput').innerHTML='<strong>'+title+'</strong><p class="small">'+description+'</p>';
-update();
-}
-
-function approve(i){
-queue[i].status='Idea approved by owner';
-localStorage.setItem('igrisQueue',JSON.stringify(queue));
-update();
-alert('Idea approved. This does not publish a video.');
-}
-
-function removeIdea(i){
-queue.splice(i,1);
-localStorage.setItem('igrisQueue',JSON.stringify(queue));
-update();
+function safe(value){
+return String(value).replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
 }
 
 function saveSettings(){
-['format','language','frequency','publishing'].forEach(id=>{
-localStorage.setItem('igris_'+id,document.getElementById(id).value);
+["format","language","genre","publishing"].forEach(id=>{
+settings[id]=$(id).value;
 });
-document.getElementById('settingsStatus').textContent='Configuration saved successfully.';
+localStorage.setItem("igris_v2_settings",JSON.stringify(settings));
+$("settingsMsg").textContent="Settings saved successfully.";
 }
 
-['format','language','frequency','publishing'].forEach(id=>{
-let v=localStorage.getItem('igris_'+id);
-if(v)document.getElementById(id).value=v;
+function choose(list){
+return list[Math.floor(Math.random()*list.length)];
+}
+
+function makeStory(){
+const genre=$("genre").value;
+const language=$("language").value;
+const format=$("format").value;
+const seed=$("seed").value.trim();
+
+const sheru=genre==="Sheru Bhai Mafia Universe"||(!seed&&genre==="AI decides");
+
+const hero=sheru?"Sheru Bhai":choose([
+"Aarav, a young investigator",
+"Mira, a fearless pilot",
+"Kabir, an exiled inventor",
+"Anaya, a hidden heir"
+]);
+
+const threat=choose([
+"a trusted ally's secret betrayal",
+"a mysterious signal from another world",
+"a city-wide mystery",
+"a powerful rival hiding an ancient secret",
+"a disaster nobody believes is coming"
+]);
+
+const setting=sheru
+?"a neon-lit city and a hidden empire"
+:choose([
+"a futuristic megacity",
+"a remote mountain station",
+"a forgotten kingdom",
+"a world where memories can be traded"
+]);
+
+const title=seed||choose([
+hero+": The Last Empire",
+hero+" and the Hidden Signal",
+"The Secret of "+setting
+]);
+
+const logline=hero+" must confront "+threat+" in "+setting+" before everything they protect is lost.";
+
+const beats=[
+"Opening hook: Begin with a striking visual or mystery.",
+"Setup: Introduce the hero and the world.",
+"Inciting incident: Reveal the central danger.",
+"Escalation: A new clue changes everything.",
+"Climax: The hero faces a difficult choice.",
+"Ending: Resolve the conflict with a memorable final scene."
+];
+
+const story={
+id:Date.now(),
+title:title,
+logline:logline,
+genre:genre,
+language:language,
+format:format,
+beats:beats,
+status:"Pending approval"
+};
+
+ideas.unshift(story);
+persist();
+
+$("storyOutput").classList.remove("hidden");
+$("storyOutput").innerHTML=
+"<h3>"+safe(title)+"</h3>"+
+"<p>"+safe(logline)+"</p>"+
+"<span class='pill'>"+safe(genre)+"</span>"+
+"<span class='pill'>"+safe(language)+"</span>"+
+"<span class='pill'>"+safe(format)+"</span>"+
+"<pre style='white-space:pre-wrap;font:13px Arial;line-height:1.5'>"+
+safe(beats.map((x,i)=>"Scene "+(i+1)+": "+x).join("\n"))+
+"</pre>";
+}
+
+function persist(){
+localStorage.setItem("igris_v2_ideas",JSON.stringify(ideas));
+render();
+}
+
+function download(data,name){
+const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");
+a.href=url;
+a.download=name;
+a.click();
+URL.revokeObjectURL(url);
+}
+
+function render(){
+$("ideaCount").textContent=ideas.length;
+$("pendingCount").textContent=ideas.filter(x=>x.status==="Pending approval").length;
+
+$("queue").innerHTML=ideas.length?ideas.map(x=>
+"<div class='item'>"+
+"<h3>"+safe(x.title)+"</h3>"+
+"<p class='muted'>"+safe(x.logline)+"</p>"+
+"<span class='pill'>"+safe(x.status)+"</span>"+
+"<div class='row'>"+
+"<button class='secondary' data-action='approve' data-id='"+x.id+"'>APPROVE</button>"+
+"<button class='danger' data-action='delete' data-id='"+x.id+"'>REJECT</button>"+
+"<button class='secondary' data-action='export' data-id='"+x.id+"'>EXPORT</button>"+
+"</div></div>"
+).join(""):"<p class='muted'>No ideas yet.</p>";
+}
+
+$("queue").addEventListener("click",e=>{
+const button=e.target.closest("button[data-action]");
+if(!button)return;
+
+const index=ideas.findIndex(x=>String(x.id)===button.dataset.id);
+if(index<0)return;
+
+if(button.dataset.action==="approve"){
+ideas[index].status="Approved for production by owner";
+persist();
+}else if(button.dataset.action==="delete"){
+ideas.splice(index,1);
+persist();
+}else{
+download(ideas[index],"igris-story.json");
+}
 });
-update();
+
+$("generate").onclick=makeStory;
+$("saveSettings").onclick=saveSettings;
+
+$("exportQueue").onclick=()=>{
+download(ideas,"igris-all-ideas.json");
+};
+
+$("exportApproved").onclick=()=>{
+download(ideas.filter(x=>x.status==="Approved for production by owner"),"igris-approved.json");
+};
+
+$("reset").onclick=()=>{
+if(confirm("Delete IGRIS data saved in this browser?")){
+ideas=[];
+localStorage.removeItem("igris_v2_ideas");
+localStorage.removeItem("igris_v2_settings");
+render();
+}
+};
+
+Object.keys(settings).forEach(id=>{
+if($(id))$(id).value=settings[id];
+});
+
+render();
 </script>
 </body>
 </html>
