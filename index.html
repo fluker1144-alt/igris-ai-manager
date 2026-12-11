@@ -105,7 +105,7 @@ footer{text-align:center;color:#a6a6a6;font-size:11px;padding:25px}
 
 <section class="card">
 <h2>IGRIS AI PRODUCTION STUDIO</h2>
-<p class="muted">Real AI story, screenplay, metadata and scene-prompt generation. Requires your Gemini API key to be configured privately in Render.</p>
+<p class="muted">Real AI story, screenplay, metadata and scene-prompt generation. AI availability is checked from the secure backend; the API key stays private in Render.</p>
 <label>Story concept</label>
 <textarea id="aiIdea" rows="4" maxlength="3000" style="width:100%;padding:12px;border-radius:9px;border:1px solid #555555;background:#1c1c1c;color:white;font:14px Arial" placeholder="Example: Sheru Bhai discovers a traitor inside his empire..."></textarea>
 <div class="row">
@@ -381,7 +381,7 @@ async function loadYouTubeData() {
     const healthResponse = await fetch(IGRIS_API + "/api/health", {cache:"no-store"});
     if (!healthResponse.ok) throw new Error("Backend health check failed");
     const health = await healthResponse.json();
-    status.textContent = "● Backend online — " + health.publishing;
+    status.textContent = "● Backend online · YouTube " + health.youtube + " · AI " + (health.ai || "Unknown") + " · Secure storage " + health.storage;
     status.className = "good";
 
     const channelResponse = await fetch(IGRIS_API + "/api/channel", {cache:"no-store"});
