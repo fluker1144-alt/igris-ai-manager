@@ -107,9 +107,9 @@ footer{text-align:center;color:#ffffff;font-size:11px;padding:25px}
 <p class="muted">Real AI story, screenplay, metadata and scene-prompt generation. AI availability is checked from the secure backend; the API key stays private in Render.</p>
 <label>Story concept</label>
 <textarea id="aiIdea" rows="4" maxlength="3000" style="width:100%;padding:12px;border-radius:9px;border:1px solid #000000;background:#000000;color:white;font:14px Arial" placeholder="Example: Sheru Bhai discovers a traitor inside his empire..."></textarea>
-<button id="oneClickProduction">ONE-CLICK: CREATE COMPLETE PRODUCTION PACKAGE</button>
-<p class="muted">IGRIS checks India YouTube popular videos, then creates an original story, screenplay, scene prompts, voiceover script, complete description, SEO tags and thumbnail prompt. It then renders a storyboard MP4 and thumbnail automatically.</p>
-<p id="oneClickStatus" class="muted">Ready. One-click production generates your package, fills YouTube metadata, renders the storyboard MP4 and creates its thumbnail.</p>
+<button id="oneClickProduction">ONE-CLICK CREATE + PUBLISH TO YOUTUBE</button>
+<p class="muted">One click checks India YouTube trends, creates an original story and metadata, renders the MP4 storyboard and thumbnail, then uploads everything to your connected YouTube channel using the selected visibility. Public is selected by default.</p>
+<p id="oneClickStatus" class="muted">Ready. One click creates the production package, renders the video and thumbnail, and publishes to YouTube. Choose visibility below before starting.</p>
 <div class="row">
 <button class="secondary" data-ai-kind="story">GENERATE STORY</button>
 <button class="secondary" data-ai-kind="script">WRITE SCREENPLAY</button>
@@ -157,14 +157,14 @@ footer{text-align:center;color:#ffffff;font-size:11px;padding:25px}
 <p id="ytAnalyticsNote" class="muted">Analytics will appear here when available.</p>
 <div class="row"><button class="secondary" id="connectYouTube">CONNECT / RECONNECT YOUTUBE</button><button class="secondary" id="refreshYouTube">REFRESH YOUTUBE DATA</button></div>
 <div class="notice" style="margin-top:12px">
-Public publishing remains disabled unless you explicitly approve it. Connecting YouTube does not authorize automatic public uploads.
+No background auto-publishing: a video is published only when you press the clearly labelled one-click publish button or the manual Publish button.
 </div>
 </section>
 
 
 <section class="card">
 <h2>YOUTUBE VIDEO UPLOAD</h2>
-<p class="muted">Your generated MP4, title, full description, SEO tags and thumbnail are prepared above. Review them, then press Publish. Public is selected by default; change visibility if needed.</p>
+<p class="muted">One-click publishing uses the generated MP4, title, description, SEO tags and thumbnail. Choose visibility before starting. Public is selected by default and will be published immediately.</p>
 <label>Video title (required)</label>
 <input id="uploadTitle" maxlength="100" placeholder="Enter video title">
 <label>Description</label>
@@ -188,7 +188,7 @@ Public publishing remains disabled unless you explicitly approve it. Connecting 
 <h2>SAFETY SYSTEM</h2>
 <div class="item">🟢 Owner approval gate: ON</div>
 <div class="item">🟢 Paid services: OFF</div>
-<div class="item">🟢 Public auto-publishing: DISABLED</div>
+<div class="item">🟢 Background auto-publishing: OFF · owner-triggered publishing only</div>
 <button class="danger" id="reset">RESET LOCAL DATA</button>
 </section>
 </main>
@@ -510,11 +510,16 @@ $("oneClickProduction").addEventListener("click", async () => {
     if (title && $("uploadTitle")) $("uploadTitle").value = title;
     if (descriptionMatch && $("uploadDescription")) $("uploadDescription").value = descriptionMatch[1].trim().slice(0, 5000);
     if (tagsMatch && $("uploadTags")) $("uploadTags").value = tagsMatch[1].trim().slice(0, 500);
-    ideas.unshift({ id: Date.now(), title, logline: "Trend-informed complete production package · " + new Date().toLocaleString(), genre: $("genre").value, language: $("language").value, format: $("format").value, content: result.text, trendContext, status: "Production package ready — video render required" });
+    ideas.unshift({ id: Date.now(), title, logline: "Trend-informed complete production package · " + new Date().toLocaleString(), genre: $("genre").value, language: $("language").value, format: $("format").value, content: result.text, trendContext, status: "Published to YouTube" });
     persist();
-    status.textContent = "AI production package created. Rendering the MP4 and thumbnail now...";
-    $("renderProduction").click();
-    $("saveAiStatus").textContent = "Complete production package saved to this device. Use cloud sync to back it up."; 
+    status.textContent = "AI package created. Rendering the MP4 and thumbnail, then publishing to YouTube...";
+    await renderProductionAndAttach();
+    if (!$("videoFile").files[0]) throw new Error("Finished MP4 was not attached; publishing stopped.");
+    status.textContent = "Production ready. Uploading video and thumbnail to YouTube...";
+    const uploadedVideo = await publishCurrentVideo();
+    if (!uploadedVideo) throw new Error("YouTube upload did not complete. Check upload status below.");
+    status.textContent = "DONE · Published to YouTube: " + uploadedVideo.url;
+    $("saveAiStatus").textContent = "Production package saved locally. Video uploaded to YouTube.";
   } catch (error) {
     status.textContent = "One-click production failed: " + error.message;
     output.textContent = "IGRIS could not finish the package: " + error.message;
@@ -574,7 +579,7 @@ async function syncProjectsWithCloud() {
 $("syncProjects").addEventListener("click", syncProjectsWithCloud);
 
 
-$("renderProduction").addEventListener("click", async () => {
+async function renderProductionAndAttach() {
   const key = sessionStorage.getItem("igrisSession") || "";
   const content = $("aiOutput").textContent.trim();
   const title = $("uploadTitle").value.trim() || "IGRIS Original Film";
@@ -612,10 +617,14 @@ $("renderProduction").addEventListener("click", async () => {
     $("uploadStatus").textContent = "Rendered video attached. Choose visibility and explicitly approve public publishing if desired.";
   } catch (error) {
     status.textContent = "Production render error: " + error.message;
+    throw error;
   } finally { button.disabled = false; }
-});
+}
 
-$("uploadVideo").addEventListener("click", async () => {
+
+$("renderProduction").addEventListener("click", renderProductionAndAttach);
+
+async function publishCurrentVideo() {
   const key = sessionStorage.getItem("igrisSession") || "";
   const file = $("videoFile").files[0];
   const title = $("uploadTitle").value.trim();
@@ -640,12 +649,16 @@ $("uploadVideo").addEventListener("click", async () => {
     if (!response.ok || !result.success) throw new Error(result.error || "Upload failed.");
     status.textContent = "Upload successful: " + result.video.title + " · " + result.video.privacyStatus + " · " + result.video.url + (result.thumbnailUploaded ? " · Thumbnail attached" : " · Thumbnail not attached (YouTube may have rejected it or none was supplied).");
     $("videoFile").value = "";
+    return result.video;
   } catch (error) {
     status.textContent = "Upload error: " + error.message;
+    return null;
   } finally {
     $("uploadVideo").disabled = false;
   }
-});
+}
+$("uploadVideo").addEventListener("click", publishCurrentVideo);
+
 
 </script>
 
