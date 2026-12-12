@@ -642,7 +642,7 @@ $("oneClickProduction").addEventListener("click", async () => {
     ideas.unshift({ id: Date.now(), title, logline: "Trend-informed complete production package · " + new Date().toLocaleString(), genre: $("genre").value, language: $("language").value, format: $("format").value, content: result.text, trendContext, status: "Production package created; preparing video for your review" });
     persist();
     currentStep = "rendering the video, narration and thumbnail";
-    status.textContent = "Step 3 of 3 · Building the free stock-footage video with narration and thumbnail...";
+    status.textContent = "Step 3 of 3 · Sending your script to the genuine AI cinematic engine...";
     await renderProductionAndAttach();
     if (!$("videoFile").files[0]) throw new Error("Finished MP4 was not attached; publishing is not available yet.");
     if (ideas.length) ideas[0].status = "Video ready · waiting for owner approval";
