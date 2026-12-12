@@ -1,4 +1,4 @@
-const CACHE_NAME = "igris-shell-v1";
+const CACHE_NAME = "igris-shell-v2";
 const APP_SHELL = ["./", "./index.html", "./manifest.json", "./igris-icon.svg"];
 
 self.addEventListener("install", event => {
