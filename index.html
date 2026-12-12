@@ -135,7 +135,7 @@ footer{text-align:center;color:#ffffff;font-size:11px;padding:25px}
 <label>Story concept</label>
 <textarea id="aiIdea" rows="4" maxlength="3000" style="width:100%;padding:12px;border-radius:9px;border:1px solid #000000;background:#000000;color:white;font:14px Arial" placeholder="Example: Sheru Bhai discovers a traitor inside his empire..."></textarea>
 <button id="oneClickProduction">ONE-CLICK CREATE VIDEO PACKAGE</button>
-<p class="muted">One click checks India trend signals, creates the story and SEO pack, builds the video and thumbnail, then uploads it to your connected YouTube channel automatically. Private is the default. Choose Public below only when you want automatic public publishing. This free route uses licensed stock footage, not fully AI-generated cinematic footage.</p>
+<p class="muted">One click checks India trend signals and prepares the story, SEO pack, video and thumbnail. Review everything, then press Publish yourself. IGRIS never uploads without your approval. Free mode uses licensed stock footage with AI narration, not fully AI-generated cinematic footage.</p>
 <p id="oneClickStatus" class="muted">Ready. Free mode assembles licensed stock footage with AI narration. It does not claim to generate original AI footage.</p>
 <div class="row">
 <button class="secondary" data-ai-kind="story">GENERATE STORY</button>
@@ -208,7 +208,7 @@ Approval workflow: IGRIS prepares each video; you review it and press Publish. U
 <textarea id="uploadTags" maxlength="500"></textarea>
 <input id="videoFile" type="file" accept="video/*">
 <select id="uploadPrivacy"><option value="private">Private</option><option value="public">Public</option><option value="unlisted">Unlisted</option></select>
-<button id="uploadVideo" type="button">AUTO UPLOAD</button>
+<button id="uploadVideo" type="button">PUBLISH TO YOUTUBE</button>
 </div>
 </section>
 
@@ -216,11 +216,11 @@ Approval workflow: IGRIS prepares each video; you review it and press Publish. U
 <h2>SAFETY SYSTEM</h2>
 <div class="item">🟢 Owner approval gate: ON</div>
 <div class="item">🟢 Paid services: OFF</div>
-<div class="item">🟢 Auto-upload after one-click production: ON · no manual metadata entry</div>
+<div class="item">🟢 Owner approval required: video is prepared first; upload only after you press Publish.</div>
 <button class="danger" id="reset">RESET LOCAL DATA</button>
 </section>
 </main>
-<footer>IGRIS · One click to create and upload.</footer>
+<footer>IGRIS · Create, review and publish with your approval.</footer>
 
 <script>
 const $=id=>document.getElementById(id);
