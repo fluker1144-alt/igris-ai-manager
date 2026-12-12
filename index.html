@@ -510,7 +510,7 @@ $("oneClickProduction").addEventListener("click", async () => {
     if (title && $("uploadTitle")) $("uploadTitle").value = title;
     if (descriptionMatch && $("uploadDescription")) $("uploadDescription").value = descriptionMatch[1].trim().slice(0, 5000);
     if (tagsMatch && $("uploadTags")) $("uploadTags").value = tagsMatch[1].trim().slice(0, 500);
-    ideas.unshift({ id: Date.now(), title, logline: "Trend-informed complete production package · " + new Date().toLocaleString(), genre: $("genre").value, language: $("language").value, format: $("format").value, content: result.text, trendContext, status: "Published to YouTube" });
+    ideas.unshift({ id: Date.now(), title, logline: "Trend-informed complete production package · " + new Date().toLocaleString(), genre: $("genre").value, language: $("language").value, format: $("format").value, content: result.text, trendContext, status: "Production package created; upload in progress" });
     persist();
     status.textContent = "AI package created. Rendering the MP4 and thumbnail, then publishing to YouTube...";
     await renderProductionAndAttach();
@@ -518,6 +518,8 @@ $("oneClickProduction").addEventListener("click", async () => {
     status.textContent = "Production ready. Uploading video and thumbnail to YouTube...";
     const uploadedVideo = await publishCurrentVideo();
     if (!uploadedVideo) throw new Error("YouTube upload did not complete. Check upload status below.");
+    if (ideas.length) ideas[0].status = "Published to YouTube";
+    persist();
     status.textContent = "DONE · Published to YouTube: " + uploadedVideo.url;
     $("saveAiStatus").textContent = "Production package saved locally. Video uploaded to YouTube.";
   } catch (error) {
