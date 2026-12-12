@@ -535,6 +535,45 @@ async function wakeIgrisBackend(status) {
   throw new Error("IGRIS server could not be reached after waking it. " + lastError + ". Please wait a minute and retry.");
 }
 
+function extractPackageSection(source, headingPattern) {
+  const text = String(source || "").replace(/\r/g, "");
+  const heading = new RegExp("^\\s*(?:#{1,6}\\s*)?(?:\\d+\\s*[.)-]?\\s*)?(?:" + headingPattern + ")\\s*:?\\s*(.*)$", "i");
+  const lines = text.split("\n");
+  const start = lines.findIndex(line => heading.test(line));
+  if (start < 0) return "";
+  const first = lines[start].match(heading)?.[1] || "";
+  const collected = first ? [first] : [];
+  for (let i = start + 1; i < lines.length; i++) {
+    if (/^\s*(?:#{1,6}\s*)?\d+\s*[.)-]?\s+[A-Z][A-Z0-9 _-]{2,}\s*:?\s*$/i.test(lines[i])) break;
+    collected.push(lines[i]);
+  }
+  return collected.join("\n").trim();
+}
+function youtubeCategoryForGenre(genre) {
+  const value = String(genre || "").toLowerCase();
+  if (/business|money|career|education|skills/.test(value)) return "27";
+  if (/technology|science|ai/.test(value)) return "28";
+  if (/travel|culture|history|vlog/.test(value)) return "22";
+  return "24";
+}
+async function validateRenderedMp4(blob) {
+  if (!blob || blob.size < 20000) throw new Error("The renderer returned an empty or thumbnail-sized file, not a complete video.");
+  const signature = new TextDecoder().decode(await blob.slice(4, 8).arrayBuffer());
+  if (signature !== "ftyp") throw new Error("The renderer did not return a real MP4 file. Publishing is blocked.");
+  const url = URL.createObjectURL(blob);
+  try {
+    await new Promise((resolve, reject) => {
+      const probe = document.createElement("video");
+      probe.preload = "metadata";
+      probe.onloadedmetadata = () => {
+        if (!Number.isFinite(probe.duration) || probe.duration < 5 || !probe.videoWidth || !probe.videoHeight) reject(new Error("The MP4 has no usable moving-video track or is too short."));
+        else resolve();
+      };
+      probe.onerror = () => reject(new Error("The MP4 could not be decoded as a playable video."));
+      probe.src = url;
+    });
+  } finally { URL.revokeObjectURL(url); }
+}
 $("oneClickProduction").addEventListener("click", async () => {
   const key = localStorage.getItem("igrisSession") || "";
   const status = $("oneClickStatus");
@@ -569,13 +608,17 @@ $("oneClickProduction").addEventListener("click", async () => {
     if (!response.ok || !result.success) throw new Error(result.error || "Production package generation failed.");
     output.textContent = result.text;
     window.igrisLastAiKind = "complete production package";
-    const titleMatch = result.text.match(/(?:ORIGINAL TITLE|TITLE)\s*:?\s*([^\n]+)/i);
-    const descriptionMatch = result.text.match(/(?:^|\n)\s*8?\.?\s*DESCRIPTION\s*:?\s*([\s\S]*?)(?=\n\s*(?:9\.?\s*)?COMMA-SEPARATED TAGS|\n\s*TAGS\b|\n\s*10\.?\s*HASHTAGS)/i);
-    const tagsMatch = result.text.match(/(?:^|\n)\s*(?:9\.?\s*)?(?:COMMA-SEPARATED )?TAGS\s*:?\s*([^\n]+)/i);
-    const title = titleMatch ? titleMatch[1].replace(/^\*+|\*+$/g, "").trim().slice(0, 100) : "IGRIS AI Original Film";
-    if (title && $("uploadTitle")) $("uploadTitle").value = title;
-    if (descriptionMatch && $("uploadDescription")) $("uploadDescription").value = descriptionMatch[1].trim().slice(0, 5000);
-    if (tagsMatch && $("uploadTags")) $("uploadTags").value = tagsMatch[1].trim().slice(0, 500);
+    const parsedTitle = extractPackageSection(result.text, "ORIGINAL TITLE|TITLE").split("\n").map(line => line.trim()).find(Boolean) || "";
+    const parsedDescription = extractPackageSection(result.text, "DESCRIPTION");
+    const parsedTags = extractPackageSection(result.text, "COMMA-SEPARATED TAGS|TAGS").split("\n")[0].trim();
+    const parsedHashtags = extractPackageSection(result.text, "HASHTAGS").split("\n").join(" ").trim();
+    const title = parsedTitle.replace(/^["'_*#]+|["'_*#]+$/g, "").trim().slice(0, 100) || "IGRIS AI Original Film";
+    const descriptionParts = [parsedDescription, parsedHashtags].filter(Boolean);
+    if (/^\s*(youtube\s*)?shorts?\s*$/i.test($("format").value) && !descriptionParts.join("\n").includes("#Shorts")) descriptionParts.push("#Shorts");
+    if ($("uploadTitle")) $("uploadTitle").value = title;
+    if ($("uploadDescription")) $("uploadDescription").value = descriptionParts.join("\n\n").slice(0, 5000);
+    if ($("uploadTags")) $("uploadTags").value = parsedTags.slice(0, 500);
+    window.igrisUploadCategoryId = youtubeCategoryForGenre($("genre").value);
     ideas.unshift({ id: Date.now(), title, logline: "Trend-informed complete production package · " + new Date().toLocaleString(), genre: $("genre").value, language: $("language").value, format: $("format").value, content: result.text, trendContext, status: "Production package created; preparing video for your review" });
     persist();
     currentStep = "rendering the video, narration and thumbnail";
@@ -701,6 +744,8 @@ async function renderProductionAndAttach() {
       productionMode = "free licensed stock footage with spoken narration (not generated cinematic footage)";
     }
     if (!response.ok) { let e = {}; try { e = await response.json(); } catch (_) {} throw new Error(e.error || "Video render failed."); }
+    const contentType = String(response.headers.get("content-type") || "").toLowerCase();
+    if (!contentType.includes("video/mp4")) throw new Error("The server did not return an MP4 video. A thumbnail or image response cannot be published.");
     const creditHeader = response.headers.get("X-IGRIS-Stock-Credits");
     if (creditHeader) {
       try {
@@ -711,10 +756,16 @@ async function renderProductionAndAttach() {
       } catch (creditError) { console.warn("Could not read stock attribution header:", creditError); }
     }
     const videoBlob = await response.blob();
+    await validateRenderedMp4(videoBlob);
     const videoFile = new File([videoBlob], "igris-film.mp4", { type: "video/mp4" });
-    const transfer = new DataTransfer();
-    transfer.items.add(videoFile);
-    $("videoFile").files = transfer.files;
+    window.igrisRenderedVideoFile = videoFile;
+    try {
+      const transfer = new DataTransfer();
+      transfer.items.add(videoFile);
+      $("videoFile").files = transfer.files;
+    } catch (fileInputError) { console.warn("Browser file picker cannot mirror the generated file; IGRIS will upload the in-memory MP4.", fileInputError); }
+    const productionHeader = response.headers.get("X-IGRIS-Production-Type");
+    if (productionHeader) productionMode = productionHeader.replace(/-/g, " ");
     const videoUrl = URL.createObjectURL(videoBlob);
     $("downloadRenderedVideo").href = videoUrl;
     $("downloadRenderedVideo").style.display = "inline-block";
@@ -735,7 +786,7 @@ checkMediaEngine();
 async function publishCurrentVideo(options = {}) {
   const automatic = options.automatic === true;
   const key = localStorage.getItem("igrisSession") || "";
-  const file = $("videoFile").files[0];
+  const file = window.igrisRenderedVideoFile || $("videoFile").files[0];
   const title = $("uploadTitle").value.trim();
   const privacyStatus = $("uploadPrivacy").value;
   const status = $("uploadStatus");
@@ -752,6 +803,7 @@ async function publishCurrentVideo(options = {}) {
   body.append("title", title);
   body.append("description", $("uploadDescription").value);
   body.append("tags", $("uploadTags").value);
+  body.append("categoryId", window.igrisUploadCategoryId || youtubeCategoryForGenre($("genre").value));
   body.append("privacyStatus", privacyStatus);
   body.append("publicApproved", String(publicApproved));
   status.textContent = "Uploading video. Keep this page open; large files may take time.";
@@ -762,6 +814,7 @@ async function publishCurrentVideo(options = {}) {
     if (!response.ok || !result.success) throw new Error(result.error || "Upload failed.");
     status.textContent = "Upload successful: " + result.video.title + " · " + result.video.privacyStatus + " · " + result.video.url + (result.thumbnailUploaded ? " · Thumbnail attached" : " · Thumbnail not attached (YouTube may have rejected it or none was supplied).");
     $("videoFile").value = "";
+    window.igrisRenderedVideoFile = null;
     return result.video;
   } catch (error) {
     status.textContent = "Upload error: " + error.message;
