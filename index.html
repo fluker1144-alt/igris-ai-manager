@@ -650,9 +650,28 @@ async function renderProductionAndAttach() {
     $("thumbnailPreview").style.display = "block";
     $("downloadThumbnail").href = thumbUrl;
     $("downloadThumbnail").style.display = "inline-block";
-    status.textContent = "Step 2 of 2 · Finding openly licensed stock footage, generating AI narration and assembling the MP4...";
-    const response = await fetch(IGRIS_API + "/api/production/render-free", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + key }, body: JSON.stringify({ title, content, language: $("language").value, query: $("aiIdea").value.trim() || title }) });
-    if (!response.ok) { let e = {}; try { e = await response.json(); } catch (_) {} throw new Error(e.error || "Free stock video render failed."); }
+    status.textContent = "Step 2 of 2 · Checking the real cinematic engine...";
+    let response = await fetch(IGRIS_API + "/api/production/render", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + key },
+      body: JSON.stringify({ title, content, language: $("language").value })
+    });
+    let productionMode = "AI cinematic footage with spoken audio";
+    if (!response.ok) {
+      let engineError = {};
+      try { engineError = await response.json(); } catch (_) {}
+      if (engineError.code !== "CINEMATIC_ENGINE_NOT_CONFIGURED") {
+        throw new Error(engineError.error || "Cinematic video generation failed. No incomplete video will be uploaded.");
+      }
+      status.textContent = "Real cinematic engine is not connected. Using the free licensed-footage and narration fallback...";
+      response = await fetch(IGRIS_API + "/api/production/render-free", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + key },
+        body: JSON.stringify({ title, content, language: $("language").value, query: $("aiIdea").value.trim() || title })
+      });
+      productionMode = "free licensed stock footage with spoken narration (not generated cinematic footage)";
+    }
+    if (!response.ok) { let e = {}; try { e = await response.json(); } catch (_) {} throw new Error(e.error || "Video render failed."); }
     const creditHeader = response.headers.get("X-IGRIS-Stock-Credits");
     if (creditHeader) {
       try {
@@ -671,7 +690,7 @@ async function renderProductionAndAttach() {
     $("downloadRenderedVideo").href = videoUrl;
     $("downloadRenderedVideo").style.display = "inline-block";
     $("uploadTitle").value = title;
-    status.textContent = "Free stock-footage MP4 with AI narration ready (" + (videoBlob.size / 1048576).toFixed(1) + " MB). It is attached to the YouTube upload form.";
+    status.textContent = productionMode + " ready (" + (videoBlob.size / 1048576).toFixed(1) + " MB). It is attached to the YouTube upload form.";
     $("uploadStatus").textContent = "Rendered video attached. Choose visibility and explicitly approve public publishing if desired.";
   } catch (error) {
     status.textContent = "AI cinematic production error: " + error.message;
