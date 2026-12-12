@@ -553,7 +553,7 @@ function extractPackageSection(source, headingPattern) {
   const first = lines[start].match(heading)?.[1] || "";
   const collected = first ? [first] : [];
   for (let i = start + 1; i < lines.length; i++) {
-    if (/^\s*(?:#{1,6}\s*)?\d+\s*[.)-]?\s+[A-Z][A-Z0-9 _-]{2,}\s*:?\s*$/i.test(lines[i])) break;
+    if (/^\s*(?:#{1,6}\s*)?\d+\s*[.)-]?\s+[A-Z][A-Z0-9 _()/-]{2,}/i.test(lines[i])) break;
     collected.push(lines[i]);
   }
   return collected.join("\n").trim();
