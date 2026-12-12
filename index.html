@@ -108,8 +108,8 @@ footer{text-align:center;color:#ffffff;font-size:11px;padding:25px}
 <label>Story concept</label>
 <textarea id="aiIdea" rows="4" maxlength="3000" style="width:100%;padding:12px;border-radius:9px;border:1px solid #000000;background:#000000;color:white;font:14px Arial" placeholder="Example: Sheru Bhai discovers a traitor inside his empire..."></textarea>
 <button id="oneClickProduction">ONE-CLICK CREATE + PUBLISH TO YOUTUBE</button>
-<p class="muted">One click checks India YouTube trends, creates an original story and metadata, requests real AI-generated footage with spoken narration from the connected cloud media engine, prepares the thumbnail, then uploads to your connected YouTube channel using the selected visibility. Public is selected by default. If no compatible free engine is available, publishing stops safely.</p>
-<p id="oneClickStatus" class="muted">Ready. Real cinematic video requires a connected media engine. One click will stop safely if the engine is unavailable; it will never substitute a storyboard and call it a film.</p>
+<p class="muted">One click checks India YouTube trends, creates an original story and metadata, assembles openly licensed stock clips with AI narration using the free production route, prepares a thumbnail, then uploads to your connected YouTube channel. This is stock-footage editing, not fully AI-generated video. Publishing still requires this explicit button press.</p>
+<p id="oneClickStatus" class="muted">Ready. Free mode assembles licensed stock footage with AI narration. It does not claim to generate original AI footage.</p>
 <div class="row">
 <button class="secondary" data-ai-kind="story">GENERATE STORY</button>
 <button class="secondary" data-ai-kind="script">WRITE SCREENPLAY</button>
@@ -632,7 +632,7 @@ async function renderProductionAndAttach() {
     $("thumbnailPreview").style.display = "block";
     $("downloadThumbnail").href = thumbUrl;
     $("downloadThumbnail").style.display = "inline-block";
-    status.textContent = "Step 2 of 2 · Requesting real cinematic footage and spoken narration from the cloud media engine...";
+    status.textContent = "Step 2 of 2 · Finding openly licensed stock footage, generating AI narration and assembling the MP4...";
     const response = await fetch(IGRIS_API + "/api/production/render-free", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + key }, body: JSON.stringify({ title, content, language: $("language").value, query: $("aiIdea").value.trim() || title }) });
     if (!response.ok) { let e = {}; try { e = await response.json(); } catch (_) {} throw new Error(e.error || "Free stock video render failed."); }
     const creditHeader = response.headers.get("X-IGRIS-Stock-Credits");
