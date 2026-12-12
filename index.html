@@ -173,42 +173,34 @@ footer{text-align:center;color:#ffffff;font-size:11px;padding:25px}
 <p id="ytAnalyticsNote" class="muted">Analytics will appear here when available.</p>
 <div class="row"><button class="secondary" id="connectYouTube">CONNECT / RECONNECT YOUTUBE</button><button class="secondary" id="refreshYouTube">REFRESH YOUTUBE DATA</button></div>
 <div class="notice" style="margin-top:12px">
-No background auto-publishing: a video is published only when you press the clearly labelled one-click publish button or the manual Publish button.
+One-click workflow: IGRIS creates and uploads each video after you start production. Upload visibility defaults to Private.
 </div>
 </section>
 
 
 <section class="card">
-<h2>YOUTUBE VIDEO UPLOAD</h2>
-<p class="muted">Review the generated MP4, title, description, tags and thumbnail. Nothing uploads until you press Publish. Public publishing asks for a second confirmation.</p>
-<label>Video title (required)</label>
-<input id="uploadTitle" maxlength="100" placeholder="Enter video title">
-<label>Description</label>
-<textarea id="uploadDescription" maxlength="5000" rows="7" style="width:100%;padding:12px;border-radius:9px;border:1px solid #000000;background:#000000;color:white;font:14px Arial" placeholder="Complete YouTube description"></textarea>
-<label>SEO tags (comma-separated)</label>
-<textarea id="uploadTags" maxlength="500" rows="2" style="width:100%;padding:12px;border-radius:9px;border:1px solid #000000;background:#000000;color:white;font:14px Arial" placeholder="AI movie, cinematic story, Hindi film..."></textarea>
-<label>Choose finished video file</label>
+<h2>YOUTUBE AUTO-PUBLISH</h2>
+<p class="muted">No title, description, tags or file selection needed. IGRIS creates these automatically and uploads the finished video after you tap ONE-CLICK CREATE VIDEO PACKAGE.</p>
+<p id="uploadStatus" class="muted">Waiting for your one-click video creation.</p>
+<div id="igrisUploadInternals" hidden>
+<input id="uploadTitle" maxlength="100" placeholder="AI-generated title">
+<textarea id="uploadDescription" maxlength="5000"></textarea>
+<textarea id="uploadTags" maxlength="500"></textarea>
 <input id="videoFile" type="file" accept="video/*">
-<label>Upload visibility</label>
-<select id="uploadPrivacy">
-<option value="private">Private — only you can view</option>
-<option value="public">Public — publish after confirmation</option>
-<option value="unlisted">Unlisted — link only</option>
-</select>
-<p class="muted">Private is the default. If you choose Public, IGRIS will ask you to confirm before uploading. Public means anyone can watch.</p>
-<button id="uploadVideo">PUBLISH VIDEO TO YOUTUBE</button>
-<p id="uploadStatus" class="muted">No upload started.</p>
+<select id="uploadPrivacy"><option value="private">Private</option><option value="public">Public</option><option value="unlisted">Unlisted</option></select>
+<button id="uploadVideo" type="button">AUTO UPLOAD</button>
+</div>
 </section>
 
 <section class="card">
 <h2>SAFETY SYSTEM</h2>
 <div class="item">🟢 Owner approval gate: ON</div>
 <div class="item">🟢 Paid services: OFF</div>
-<div class="item">🟢 Background auto-publishing: OFF · owner-triggered publishing only</div>
+<div class="item">🟢 Auto-upload after one-click production: ON · no manual metadata entry</div>
 <button class="danger" id="reset">RESET LOCAL DATA</button>
 </section>
 </main>
-<footer>IGRIS · Your channel. Your decisions. Your approval.</footer>
+<footer>IGRIS · One click to create and upload.</footer>
 
 <script>
 const $=id=>document.getElementById(id);
