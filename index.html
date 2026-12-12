@@ -218,7 +218,6 @@ Approval workflow: IGRIS prepares each video; you review it and press Publish. U
 <div class="item">🟢 Owner approval gate: ON</div>
 <div class="item">🟢 Paid services: OFF</div>
 <div class="item">🟢 Owner approval required: video is prepared first; upload only after you press Publish.</div>
-<button class="danger" id="reset">RESET LOCAL DATA</button>
 </section>
 </main>
 <footer>IGRIS · Create, review and publish with your approval.</footer>
@@ -393,14 +392,6 @@ $("exportApproved").onclick=()=>{
 download(ideas.filter(x=>x.status==="Approved for production by owner"),"igris-approved.json");
 };
 
-$("reset").onclick=()=>{
-if(confirm("Delete IGRIS data saved in this browser?")){
-ideas=[];
-localStorage.removeItem("igris_v2_ideas");
-localStorage.removeItem("igris_v2_settings");
-render();
-}
-};
 
 Object.keys(settings).forEach(id=>{
 if($(id))$(id).value=settings[id];
