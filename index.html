@@ -138,12 +138,12 @@ footer{text-align:center;color:#ffffff;font-size:11px;padding:25px}
 
 <section class="card" id="productionStudio">
 <h2>IGRIS AI PRODUCTION STUDIO</h2>
-<p class="muted">SHORTS-ONLY ENGINE: vertical 9:16 videos using real licensed moving clips, neural narration and captions. No long videos or slideshow fallback. This is not text-to-video generation.</p>
+<p class="muted">SHORTS-ONLY CINEMATIC ENGINE: original AI-generated moving scenes, spoken narration and captions. Vertical 9:16, 30–40 seconds. No stock-footage substitute, still-image slideshow or long-form output.</p>
 <label>Story concept</label>
 <textarea id="aiIdea" rows="4" maxlength="3000" style="width:100%;padding:12px;border-radius:9px;border:1px solid #000000;background:#000000;color:white;font:14px Arial" placeholder="Example: Sheru Bhai discovers a traitor inside his empire..."></textarea>
 <button id="oneClickProduction">ONE-CLICK CREATE VIDEO PACKAGE</button>
-<p class="muted">One click creates a vertical 9:16 YouTube Short (30–40 seconds only), with real licensed moving clips, narration and captions. If suitable moving footage is unavailable, IGRIS stops instead of producing a still-image slideshow. Review the Short and metadata, then approve upload yourself.</p>
-<p id="oneClickStatus" class="muted">Ready. Free mode assembles licensed stock footage with AI narration. It does not claim to generate original AI footage.</p>
+<p class="muted">One click prepares an original AI-generated vertical Short (30–40 seconds), with moving scenes and spoken narration. If the cinematic engine is unavailable or the MP4 fails verification, IGRIS stops. Review the Short and metadata, then approve upload yourself.</p>
+<p id="oneClickStatus" class="muted">Ready. Genuine AI cinematic engine required. IGRIS will not substitute stock footage or slideshows.</p>
 <div class="row">
 <button class="secondary" data-ai-kind="story">GENERATE STORY</button>
 <button class="secondary" data-ai-kind="script">WRITE SCREENPLAY</button>
@@ -154,16 +154,16 @@ footer{text-align:center;color:#ffffff;font-size:11px;padding:25px}
 </div>
 <div id="aiOutput" class="item" style="white-space:pre-wrap;line-height:1.55">AI output will appear here.</div>
 <div class="row"><button class="secondary" id="copyAiOutput">COPY AI OUTPUT</button><button class="secondary" id="saveAiOutput">SAVE TO PROJECTS</button></div>
-<div class="row"><button id="renderProduction">RENDER FREE STOCK FILM + NARRATION</button></div>
-<p id="renderStatus" class="muted">Free mode uses openly licensed stock video plus AI narration and FFmpeg editing. It is not fully AI-generated footage. A separate GPU engine is optional.</p>
+<div class="row"><button id="renderProduction">RENDER CINEMATIC SHORT</button></div>
+<p id="renderStatus" class="muted">Creates only verified 30–40 second vertical MP4 Shorts with generated moving footage and spoken audio. A working video-generation GPU engine is required.</p>
 <div class="item" style="border:1px solid #ff3030;padding:12px;border-radius:10px;margin-top:10px">
 <strong style="color:#ff3030">FREE MEDIA ENGINE STATUS</strong>
 <p id="mediaEngineStatus" class="muted">Checking backend configuration...</p>
 <button class="secondary" id="checkMediaEngine" type="button">CHECK MEDIA ENGINE</button>
-<p class="muted">Optional external experiments (not required for the free production workflow):</p>
+<p class="muted">External model demos (not connected to IGRIS production):</p>
 <p><a href="https://huggingface.co/spaces/FrameAI4687/Omni-Video-Factory" target="_blank" rel="noopener" style="color:#ff3030">Try AI video generation</a></p>
 <p><a href="https://huggingface.co/spaces/yyash393/kokoro-tts-hindi-hinglish" target="_blank" rel="noopener" style="color:#ff3030">Try Hindi / Hinglish / English narration</a></p>
-<p class="muted">Stock clips are selected from Wikimedia Commons and their author/license credits are added to the YouTube description. Free text-to-speech depends on Microsoft Edge's online service availability.</p>
+<p class="muted">External demos do not generate videos inside IGRIS. IGRIS production accepts only verified AI-generated MP4 output.</p>
 </div>
 <h3 id="videoPreviewHeading" style="display:none;color:#ff3030;margin-top:16px">YOUR ACTUAL VIDEO · PLAY PREVIEW</h3>
 <video id="renderedVideoPreview" controls playsinline preload="metadata" style="display:none;width:100%;max-height:70vh;background:#000;border-radius:12px;border:1px solid #ff3030;margin-top:8px"></video>
@@ -425,8 +425,8 @@ async function checkMediaEngine() {
     if (!response.ok || !health.success) throw new Error("Backend health check failed.");
     const configured = health.cinematicEngine === "Configured";
     out.textContent = configured
-      ? "Optional AI video engine is configured. The free stock-footage + AI narration workflow is also available."
-      : "Backend is online. Optional generative GPU engine is not configured; free stock-footage + AI narration mode is available after the latest backend deployment.";
+      ? "Cinematic AI engine endpoint is configured. A complete render still needs to pass MP4 and audio verification."
+      : "Backend is online, but the genuine AI cinematic engine is not connected. Video generation is unavailable until an engine endpoint is configured.";
   } catch (error) {
     out.textContent = "Could not check the backend right now: " + error.message;
   } finally {
