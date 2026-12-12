@@ -122,6 +122,15 @@ footer{text-align:center;color:#ffffff;font-size:11px;padding:25px}
 <div class="row"><button class="secondary" id="copyAiOutput">COPY AI OUTPUT</button><button class="secondary" id="saveAiOutput">SAVE TO PROJECTS</button></div>
 <div class="row"><button id="renderProduction">RENDER VIDEO + THUMBNAIL</button></div>
 <p id="renderStatus" class="muted">IGRIS requests real generated footage and spoken audio from its configured cloud media engine. No storyboard fallback is allowed. The engine is currently not configured until a compatible GPU endpoint is connected.</p>
+<div class="item" style="border:1px solid #ff3030;padding:12px;border-radius:10px;margin-top:10px">
+<strong style="color:#ff3030">FREE MEDIA ENGINE STATUS</strong>
+<p id="mediaEngineStatus" class="muted">Checking backend configuration...</p>
+<button class="secondary" id="checkMediaEngine" type="button">CHECK MEDIA ENGINE</button>
+<p class="muted">Free test options (open separately; these are not yet connected to one-click production):</p>
+<p><a href="https://huggingface.co/spaces/FrameAI4687/Omni-Video-Factory" target="_blank" rel="noopener" style="color:#ff3030">Try AI video generation</a></p>
+<p><a href="https://huggingface.co/spaces/yyash393/kokoro-tts-hindi-hinglish" target="_blank" rel="noopener" style="color:#ff3030">Try Hindi / Hinglish / English narration</a></p>
+<p class="muted">Free GPU access is limited (Hugging Face documents 5 minutes/day for free accounts on ZeroGPU). Long films and unlimited generation are not guaranteed.</p>
+</div>
 <img id="thumbnailPreview" alt="Generated IGRIS thumbnail" style="display:none;width:100%;border-radius:10px;border:1px solid #333;margin-top:10px">
 <a id="downloadThumbnail" style="display:none;color:#fff" download="igris-thumbnail.png">DOWNLOAD THUMBNAIL</a>
 <a id="downloadRenderedVideo" style="display:none;color:#fff" download="igris-film.mp4">DOWNLOAD RENDERED VIDEO</a><p id="saveAiStatus" class="muted">Generated work is not saved until you tap Save to Projects.</p>
@@ -380,6 +389,26 @@ if($(id))$(id).value=settings[id];
 render();
 
 const IGRIS_API = "https://igris-ai-backend.onrender.com";
+async function checkMediaEngine() {
+  const out = $("mediaEngineStatus");
+  const button = $("checkMediaEngine");
+  if (!out) return;
+  if (button) button.disabled = true;
+  out.textContent = "Checking IGRIS backend...";
+  try {
+    const response = await fetch(IGRIS_API + "/api/health", { cache: "no-store" });
+    const health = await response.json();
+    if (!response.ok || !health.success) throw new Error("Backend health check failed.");
+    const configured = health.cinematicEngine === "Configured";
+    out.textContent = configured
+      ? "Cinematic media engine is configured. Run a private test before public publishing."
+      : "Backend is online, but no cinematic media engine is connected. Real AI video generation and audio publishing are unavailable. No storyboard fallback will be used.";
+  } catch (error) {
+    out.textContent = "Could not check the backend right now: " + error.message;
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
 (function restoreIgrisSession() {
   const match = location.hash.match(/(?:^#|&)igris_session=([^&]+)/);
   if (match) {
@@ -625,6 +654,8 @@ async function renderProductionAndAttach() {
 
 
 $("renderProduction").addEventListener("click", renderProductionAndAttach);
+if ($("checkMediaEngine")) $("checkMediaEngine").addEventListener("click", checkMediaEngine);
+checkMediaEngine();
 
 async function publishCurrentVideo() {
   const key = sessionStorage.getItem("igrisSession") || "";
