@@ -504,7 +504,8 @@ $("oneClickProduction").addEventListener("click", async () => {
     if (descriptionMatch && $("uploadDescription")) $("uploadDescription").value = descriptionMatch[1].trim().slice(0, 5000);
     ideas.unshift({ id: Date.now(), title, logline: "Trend-informed complete production package · " + new Date().toLocaleString(), genre: $("genre").value, language: $("language").value, format: $("format").value, content: result.text, trendContext, status: "Production package ready — video render required" });
     persist();
-    status.textContent = "Complete AI production package saved. Title and description copied into the YouTube upload form. A rendered video file is still required before publishing.";
+    status.textContent = "AI production package created. Rendering the MP4 and thumbnail now...";
+    $("renderProduction").click();
     $("saveAiStatus").textContent = "Complete production package saved to this device. Use cloud sync to back it up."; 
   } catch (error) {
     status.textContent = "One-click production failed: " + error.message;
