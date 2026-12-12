@@ -11,14 +11,14 @@
 <link rel="icon" href="./igris-icon.svg" type="image/svg+xml">
 <title>IGRIS AI Manager</title>
 <style>
-:root{--bg:#000000;--panel:#000000;--line:#000000;--purple:#ff3030;--muted:#ffffff;--green:#ff3030}
+:root{--bg:#000000;--panel:#101010;--line:#303030;--purple:#ff3030;--muted:#ffffff;--green:#ff3030}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:#ffffff;font:15px Arial,sans-serif}
-header{padding:22px 16px;background:#000000;border-bottom:1px solid var(--line)}
+header{padding:22px 16px;background:#080808;border-bottom:1px solid var(--line)}
 header h1{margin:0;color:var(--purple);letter-spacing:5px;font-size:30px}
 header p{margin:6px 0 0;color:var(--muted);font-size:12px}
 main{max-width:900px;margin:auto;padding:14px}
-main>section:not(#simpleStudio){display:none!important}header #installApp,header #pwaStatus{display:none!important}#simpleStudio{margin-top:18px}#simpleGenerate,#simplePublish{font-size:17px;padding:17px}
+main>section:not(#simpleStudio){display:none}header #installApp,header #pwaStatus{display:none!important}#simpleStudio{margin-top:16px}#simpleGenerate,#simplePublish{font-size:17px;padding:17px}.stat{background:#151515;border:1px solid #303030}.card{border-color:#303030;background:#101010;box-shadow:0 8px 24px rgba(0,0,0,.28)}input,select,textarea{background:#151515;border-color:#383838}button.secondary{background:#242424;border:1px solid #444;color:#fff}.igris-nav{max-width:900px;margin:12px auto 0;padding:0 14px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}.igris-nav button{margin:0;padding:12px 5px;min-height:48px;font-size:11px;letter-spacing:.2px;border:1px solid #383838;background:#171717;color:#fff;border-radius:10px}.igris-nav button.active{background:#ff3030;border-color:#ff3030;color:#fff}.igris-nav button:active{transform:scale(.98)}#simpleConnect{display:none}#simpleStudio h2{font-size:20px}#simpleStudio .muted{font-size:13px}#productionStudio .item{background:#151515;border-color:#383838}@media(max-width:560px){.igris-nav{padding:0 9px;gap:5px}.igris-nav button{font-size:10px;padding:10px 2px;min-height:46px}main{padding:9px}}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:17px;margin:14px 0}
 h2{font-size:17px;color:#ffffff;margin:0 0 13px}
 .muted{color:var(--muted);font-size:12px;line-height:1.5}
@@ -50,6 +50,13 @@ footer{text-align:center;color:#ffffff;font-size:11px;padding:25px}
 <button id="installApp" class="secondary" style="max-width:190px;margin-top:12px">INSTALL IGRIS APP</button>
 <p id="pwaStatus" class="muted">Install IGRIS on your phone for quick access.</p>
 </header>
+<nav class="igris-nav" aria-label="IGRIS main navigation">
+  <button type="button" data-page="create" class="active">CREATE</button>
+  <button type="button" data-page="projects">PROJECTS</button>
+  <button type="button" data-page="channel">CHANNEL</button>
+  <button type="button" data-page="settings">SETTINGS</button>
+  <button type="button" id="navConnect">CONNECT</button>
+</nav>
 <main>
 <section class="card" id="simpleStudio">
   <h2>IGRIS AI</h2>
@@ -71,7 +78,7 @@ footer{text-align:center;color:#ffffff;font-size:11px;padding:25px}
 </div>
 </section>
 
-<section class="card">
+<section class="card" id="channelSettings">
 <h2>CHANNEL SETTINGS</h2>
 <label>Video format</label>
 <select id="format">
@@ -122,7 +129,7 @@ footer{text-align:center;color:#ffffff;font-size:11px;padding:25px}
 </section>
 
 
-<section class="card">
+<section class="card" id="productionStudio">
 <h2>IGRIS AI PRODUCTION STUDIO</h2>
 <p class="muted">Free-first production: original AI script, openly licensed Wikimedia Commons video clips, AI narration, FFmpeg editing, thumbnail and YouTube upload. No paid GPU provider is required.</p>
 <label>Story concept</label>
@@ -156,13 +163,13 @@ footer{text-align:center;color:#ffffff;font-size:11px;padding:25px}
 <a id="downloadRenderedVideo" style="display:none;color:#fff" download="igris-film.mp4">DOWNLOAD RENDERED VIDEO</a><p id="saveAiStatus" class="muted">Generated work is not saved until you tap Save to Projects.</p>
 </section>
 
-<section class="card">
-<h2>OWNER APPROVAL QUEUE</h2>
+<section class="card" id="ownerQueue">
+<h2>MY PROJECTS · APPROVAL QUEUE</h2>
 <p class="muted">Approval here means approval for production only. It does not publish a video.</p>
 <div id="queue"><p class="muted">No ideas yet.</p></div>
 </section>
 
-<section class="card">
+<section class="card" id="projectBackup">
 <h2>PROJECT BACKUP AND SYNC</h2>
 <p class="muted">Back up your projects privately to Supabase and restore them on another device. Sign in with your owner Google account first.</p>
 <div class="row">
@@ -173,8 +180,8 @@ footer{text-align:center;color:#ffffff;font-size:11px;padding:25px}
 <p id="cloudSyncStatus" class="muted">Cloud backup has not been run yet. Local projects remain on this device.</p>
 </section>
 
-<section class="card">
-<h2>YOUTUBE CONNECTION</h2>
+<section class="card" id="youtubeConnection">
+<h2>YOUTUBE CHANNEL</h2>
 <p id="ytConnection" class="muted">Checking secure backend connection...</p>
 <div id="ytChannel" class="item">Loading channel information...</div>
 <div class="grid">
@@ -191,8 +198,8 @@ One-click workflow: IGRIS creates and uploads each video after you start product
 </section>
 
 
-<section class="card">
-<h2>YOUTUBE AUTO-PUBLISH</h2>
+<section class="card" id="youtubeAutoPublish">
+<h2>YOUTUBE UPLOAD</h2>
 <p class="muted">No title, description, tags or file selection needed. IGRIS creates these automatically and uploads the finished video after you tap ONE-CLICK CREATE VIDEO PACKAGE.</p>
 <p id="uploadStatus" class="muted">Waiting for your one-click video creation.</p>
 <div id="igrisUploadInternals" hidden>
@@ -205,7 +212,7 @@ One-click workflow: IGRIS creates and uploads each video after you start product
 </div>
 </section>
 
-<section class="card">
+<section class="card" id="safetySystem">
 <h2>SAFETY SYSTEM</h2>
 <div class="item">🟢 Owner approval gate: ON</div>
 <div class="item">🟢 Paid services: OFF</div>
@@ -764,6 +771,22 @@ $("simplePublish").addEventListener("click", async () => {
   }
 });
 
+
+function showIgrisPage(page){
+  const groups={
+    create:["simpleStudio","productionStudio"],
+    projects:["ownerQueue","projectBackup"],
+    channel:["youtubeConnection","youtubeAutoPublish"],
+    settings:["channelSettings","safetySystem"]
+  };
+  Object.values(groups).flat().forEach(id=>{const el=$(id);if(el)el.style.display="none";});
+  (groups[page]||groups.create).forEach(id=>{const el=$(id);if(el)el.style.display="block";});
+  document.querySelectorAll(".igris-nav [data-page]").forEach(btn=>btn.classList.toggle("active",btn.dataset.page===page));
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+document.querySelectorAll(".igris-nav [data-page]").forEach(btn=>btn.addEventListener("click",()=>showIgrisPage(btn.dataset.page)));
+$("navConnect").addEventListener("click",()=>{$("connectYouTube").click();});
+showIgrisPage("create");
 
 </script>
 
