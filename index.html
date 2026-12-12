@@ -579,6 +579,7 @@ $("renderProduction").addEventListener("click", async () => {
     const thumbResponse = await fetch(IGRIS_API + "/api/production/thumbnail?title=" + encodeURIComponent(title) + "&prompt=" + encodeURIComponent(content.slice(0, 500)), { headers: { "x-igris-owner-key": key }, cache: "no-store" });
     if (!thumbResponse.ok) { const e = await thumbResponse.json(); throw new Error(e.error || "Thumbnail generation failed."); }
     const thumbBlob = await thumbResponse.blob();
+    window.igrisThumbnailBlob = thumbBlob;
     const thumbUrl = URL.createObjectURL(thumbBlob);
     $("thumbnailPreview").src = thumbUrl;
     $("thumbnailPreview").style.display = "block";
@@ -615,6 +616,7 @@ $("uploadVideo").addEventListener("click", async () => {
   if (file.size > 512 * 1024 * 1024) { status.textContent = "File exceeds the 512 MB upload limit."; return; }
   const body = new FormData();
   body.append("video", file);
+  if (window.igrisThumbnailBlob) body.append("thumbnail", window.igrisThumbnailBlob, "igris-thumbnail.png");
   body.append("title", title);
   body.append("description", $("uploadDescription").value);
   body.append("privacyStatus", privacyStatus);
@@ -625,7 +627,7 @@ $("uploadVideo").addEventListener("click", async () => {
     const response = await fetch(IGRIS_API + "/api/videos/upload", { method: "POST", headers: { "x-igris-owner-key": key }, body });
     const result = await response.json();
     if (!response.ok || !result.success) throw new Error(result.error || "Upload failed.");
-    status.textContent = "Upload successful: " + result.video.title + " · " + result.video.privacyStatus + " · " + result.video.url;
+    status.textContent = "Upload successful: " + result.video.title + " · " + result.video.privacyStatus + " · " + result.video.url + (result.thumbnailUploaded ? " · Thumbnail attached" : " · Thumbnail not attached (YouTube may have rejected it or none was supplied).");
     $("videoFile").value = "";
   } catch (error) {
     status.textContent = "Upload error: " + error.message;
