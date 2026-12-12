@@ -160,6 +160,9 @@ footer{text-align:center;color:#ffffff;font-size:11px;padding:25px}
 <strong style="color:#ff3030">FREE MEDIA ENGINE STATUS</strong>
 <p id="mediaEngineStatus" class="muted">Checking backend configuration...</p>
 <button class="secondary" id="checkMediaEngine" type="button">CHECK MEDIA ENGINE</button>
+<button id="buildGpuEngine" type="button">CREATE FREE GPU WORKER</button>
+<p id="gpuWorkerBuildStatus" class="muted">Owner sign-in required. This creates a private Hugging Face ZeroGPU Space; production stays locked until a real MP4 passes verification.</p>
+<a id="gpuWorkerLink" href="#" target="_blank" rel="noopener" style="display:none;color:#ff3030">OPEN IGRIS GPU WORKER</a>
 <p class="muted">External model demos (not connected to IGRIS production):</p>
 <p><a href="https://huggingface.co/spaces/FrameAI4687/Omni-Video-Factory" target="_blank" rel="noopener" style="color:#ff3030">Try AI video generation</a></p>
 <p><a href="https://huggingface.co/spaces/yyash393/kokoro-tts-hindi-hinglish" target="_blank" rel="noopener" style="color:#ff3030">Try Hindi / Hinglish / English narration</a></p>
@@ -433,6 +436,37 @@ async function checkMediaEngine() {
     if (button) button.disabled = false;
   }
 }
+
+$("buildGpuEngine").onclick = async () => {
+  const button = $("buildGpuEngine");
+  const status = $("gpuWorkerBuildStatus");
+  const link = $("gpuWorkerLink");
+  const session = localStorage.getItem("igrisSession") || "";
+  if (!session) {
+    status.textContent = "Sign in with your owner Google account in CONNECT first, then return here.";
+    return;
+  }
+  button.disabled = true;
+  status.textContent = "Requesting a private free-tier ZeroGPU worker from Hugging Face...";
+  link.style.display = "none";
+  try {
+    const response = await fetch(IGRIS_API + "/api/engine/provision", {
+      method: "POST",
+      headers: { Authorization: "Bearer " + session, "Content-Type": "application/json" },
+      body: JSON.stringify({})
+    });
+    const data = await response.json();
+    if (!response.ok || !data.success) throw new Error(data.error || "GPU worker provisioning failed.");
+    link.href = data.spaceUrl;
+    link.style.display = "inline-block";
+    status.textContent = data.message + " Space: " + data.spaceId;
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+};
+
 (function restoreIgrisSession() {
   const match = location.hash.match(/(?:^#|&)igris_session=([^&]+)/);
   if (match) {
