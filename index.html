@@ -626,7 +626,10 @@ $("oneClickProduction").addEventListener("click", async () => {
     const parsedHashtags = extractPackageSection(result.text, "HASHTAGS").replace(/^\s*\(?\d+\s*[-–]\s*\d+\)?\s*/,"").split("\n").map(line => line.trim()).filter(Boolean).join(" ");
     const title = parsedTitle.replace(/^["'_*#]+|["'_*#]+$/g, "").trim().slice(0, 100) || "IGRIS AI Original Film";
     const descriptionParts = [parsedDescription, parsedHashtags].filter(Boolean);
-    if (/^\s*(youtube\s*)?shorts?\s*$/i.test($("format").value) && !descriptionParts.join("\n").includes("#Shorts")) descriptionParts.push("#Shorts");
+    const voiceSectionForMetadata = extractPackageSection(result.text, "COMPLETE VOICEOVER SCRIPT|VOICEOVER SCRIPT");
+    const packageVoiceWords = voiceSectionForMetadata.split(/\s+/).filter(Boolean).length;
+    const packageIsShort = /^\s*(youtube\s*)?shorts?\s*$/i.test($("format").value) || (/both/i.test($("format").value) && packageVoiceWords <= 180);
+    if (packageIsShort && !descriptionParts.join("\n").includes("#Shorts")) descriptionParts.push("#Shorts");
     if ($("uploadTitle")) $("uploadTitle").value = title;
     if ($("simpleTitleEdit")) $("simpleTitleEdit").value = title;
     if ($("uploadDescription")) $("uploadDescription").value = descriptionParts.join("\n\n").slice(0, 5000);
