@@ -683,7 +683,7 @@ async function renderProductionAndAttach() {
     let response = await fetch(IGRIS_API + "/api/production/render", {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: "Bearer " + key },
-      body: JSON.stringify({ title, content, language: $("language").value })
+      body: JSON.stringify({ title, content, language: $("language").value, format: $("format").value })
     });
     let productionMode = "AI cinematic footage with spoken audio";
     if (!response.ok) {
