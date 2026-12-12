@@ -172,7 +172,9 @@ Public publishing remains disabled unless you explicitly approve it. Connecting 
 <label>Video title (required)</label>
 <input id="uploadTitle" maxlength="100" placeholder="Enter video title">
 <label>Description</label>
-<textarea id="uploadDescription" maxlength="5000" rows="4" style="width:100%;padding:12px;border-radius:9px;border:1px solid #555555;background:#1c1c1c;color:white;font:14px Arial" placeholder="Video description"></textarea>
+<textarea id="uploadDescription" maxlength="5000" rows="7" style="width:100%;padding:12px;border-radius:9px;border:1px solid #555555;background:#1c1c1c;color:white;font:14px Arial" placeholder="Complete YouTube description"></textarea>
+<label>SEO tags (comma-separated)</label>
+<textarea id="uploadTags" maxlength="500" rows="2" style="width:100%;padding:12px;border-radius:9px;border:1px solid #555555;background:#1c1c1c;color:white;font:14px Arial" placeholder="AI movie, cinematic story, Hindi film..."></textarea>
 <label>Choose finished video file</label>
 <input id="videoFile" type="file" accept="video/*">
 <label>Upload visibility</label>
@@ -181,7 +183,7 @@ Public publishing remains disabled unless you explicitly approve it. Connecting 
 <option value="unlisted">Unlisted — link only</option>
 <option value="public">Public — visible to everyone</option>
 </select>
-<label style="display:flex;align-items:center;gap:9px"><input id="publicApproval" type="checkbox" style="width:auto"> I explicitly approve publishing this video publicly now.</label>
+<p class="muted">Your selected visibility is the publishing instruction. Pressing Publish uploads using that setting. Public means anyone can watch immediately.</p>
 <button id="uploadVideo">PUBLISH VIDEO TO YOUTUBE</button>
 <p id="uploadStatus" class="muted">No upload started.</p>
 </section>
@@ -501,7 +503,7 @@ $("oneClickProduction").addEventListener("click", async () => {
     const descriptionMatch = result.text.match(/DESCRIPTION\s*:?\s*([\s\S]*?)(?=\n\s*(?:9\.?\s*TAGS|TAGS|HASHTAGS|THUMBNAIL PROMPT)\b)/i);
     const title = titleMatch ? titleMatch[1].replace(/^\*+|\*+$/g, "").trim().slice(0, 100) : "IGRIS AI Original Film";
     if (title && $("uploadTitle")) $("uploadTitle").value = title;
-    if (descriptionMatch && $("uploadDescription")) $("uploadDescription").value = descriptionMatch[1].trim().slice(0, 5000);
+    if (descriptionMatch && $("uploadDescription")) $("uploadDescription").value = descriptionMatch[1].trim().slice(0, 5000);\n    if (tagsMatch && $("uploadTags")) $("uploadTags").value = tagsMatch[1].replace(/^```.*$/gm, "").trim().slice(0, 500);
     ideas.unshift({ id: Date.now(), title, logline: "Trend-informed complete production package · " + new Date().toLocaleString(), genre: $("genre").value, language: $("language").value, format: $("format").value, content: result.text, trendContext, status: "Production package ready — video render required" });
     persist();
     status.textContent = "AI production package created. Rendering the MP4 and thumbnail now...";
@@ -612,7 +614,7 @@ $("uploadVideo").addEventListener("click", async () => {
   const file = $("videoFile").files[0];
   const title = $("uploadTitle").value.trim();
   const privacyStatus = $("uploadPrivacy").value;
-  const publicApproved = $("publicApproval").checked;
+  const publicApproved = privacyStatus === "public";
   const status = $("uploadStatus");
   if (!key || !file || !title) { status.textContent = "Enter your owner key, title, and choose a video file."; return; }
   if (privacyStatus === "public" && !publicApproved) { status.textContent = "Tick the separate public publishing approval box first."; return; }
@@ -621,7 +623,7 @@ $("uploadVideo").addEventListener("click", async () => {
   body.append("video", file);
   if (window.igrisThumbnailBlob) body.append("thumbnail", window.igrisThumbnailBlob, "igris-thumbnail.png");
   body.append("title", title);
-  body.append("description", $("uploadDescription").value);
+  body.append("description", $("uploadDescription").value);\n  body.append("tags", $("uploadTags").value);
   body.append("privacyStatus", privacyStatus);
   body.append("publicApproved", String(publicApproved));
   status.textContent = "Uploading video. Keep this page open; large files may take time.";
