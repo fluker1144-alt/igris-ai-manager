@@ -62,11 +62,11 @@ footer{text-align:center;color:#ffffff;font-size:11px;padding:25px}
   <h2>IGRIS AI</h2>
   <p class="muted">IGRIS creates vertical YouTube Shorts only. No long videos. Review the Short, title, description and tags before approving upload.</p>
   <button id="simpleConnect" class="secondary">CONNECT YOUTUBE</button>
-  <button id="simpleGenerate">CREATE MY VIDEO</button>
+  <button id="simpleGenerate">CREATE MY SHORT</button>
   <p id="simpleStatus" class="muted">Connect your YouTube channel, then tap Create My Video.</p>
   <div id="simpleReady">
-    <p class="muted">VIDEO TITLE</p>
-    <h3 id="simpleTitle" style="color:#ff3030;overflow-wrap:anywhere">Create a video first</h3>
+    <p class="muted">SHORT TITLE</p>
+    <h3 id="simpleTitle" style="color:#ff3030;overflow-wrap:anywhere">Create a Short first</h3>
     <label for="simpleTitleEdit">YOUTUBE TITLE · REVIEW OR EDIT</label>
     <input id="simpleTitleEdit" maxlength="100" placeholder="Your YouTube title">
     <label for="simpleDescription">YOUTUBE DESCRIPTION · REVIEW OR EDIT</label>
@@ -75,7 +75,7 @@ footer{text-align:center;color:#ffffff;font-size:11px;padding:25px}
     <input id="simpleTags" maxlength="500" placeholder="Comma-separated search tags">
     <label for="simplePrivacy">UPLOAD VISIBILITY</label>
     <select id="simplePrivacy"><option value="private">Private · only you</option><option value="unlisted">Unlisted · link only</option><option value="public">Public · everyone</option></select>
-    <button id="simplePublish" disabled>PUBLISH TO YOUTUBE</button>
+    <button id="simplePublish" disabled>PUBLISH SHORT TO YOUTUBE</button>
     <p class="muted">Publish becomes available when IGRIS has finished the MP4 and attached it here.</p>
   </div>
 </section>
@@ -89,7 +89,7 @@ footer{text-align:center;color:#ffffff;font-size:11px;padding:25px}
 
 <section class="card" id="channelSettings">
 <h2>CHANNEL SETTINGS</h2>
-<label>Video format</label>
+<label>Format (locked)</label>
 <select id="format">
 <option selected>Shorts only</option>
 </select>
@@ -203,14 +203,14 @@ footer{text-align:center;color:#ffffff;font-size:11px;padding:25px}
 <p id="ytAnalyticsNote" class="muted">Analytics will appear here when available.</p>
 <div class="row"><button class="secondary" id="connectYouTube">CONNECT / RECONNECT YOUTUBE</button><button class="secondary" id="refreshYouTube">REFRESH YOUTUBE DATA</button></div>
 <div class="notice" style="margin-top:12px">
-Approval workflow: IGRIS prepares each video; you review it and press Publish. Upload visibility defaults to Private.
+Approval workflow: IGRIS prepares each video; you review it and press Publish. Short upload visibility defaults to Private.
 </div>
 </section>
 
 
 <section class="card" id="youtubeAutoPublish">
 <h2>YOUTUBE UPLOAD</h2>
-<p class="muted">IGRIS prepares the title, description, tags and video for your review. Nothing is uploaded until you press Publish.</p>
+<p class="muted">IGRIS prepares only vertical 30–40 second YouTube Shorts. Long-form uploads are blocked. Nothing is uploaded until you approve.</p>
 <p id="uploadStatus" class="muted">Waiting for your one-click video creation.</p>
 <div id="igrisUploadInternals" hidden>
 <input id="uploadTitle" maxlength="100" placeholder="AI-generated title">
@@ -218,7 +218,7 @@ Approval workflow: IGRIS prepares each video; you review it and press Publish. U
 <textarea id="uploadTags" maxlength="500"></textarea>
 <input id="videoFile" type="file" accept="video/*">
 <select id="uploadPrivacy"><option value="private">Private</option><option value="public">Public</option><option value="unlisted">Unlisted</option></select>
-<button id="uploadVideo" type="button">PUBLISH TO YOUTUBE</button>
+<button id="uploadVideo" type="button">PUBLISH SHORT TO YOUTUBE</button>
 </div>
 </section>
 
@@ -647,23 +647,23 @@ $("oneClickProduction").addEventListener("click", async () => {
     if (!$("videoFile").files[0]) throw new Error("Finished MP4 was not attached; publishing is not available yet.");
     if (ideas.length) ideas[0].status = "Video ready · waiting for owner approval";
     persist();
-    status.textContent = "VIDEO READY · Preparing upload; your approval is required";
+    status.textContent = "SHORT READY · Preparing upload; your approval is required";
     $("saveAiStatus").textContent = "Production package saved locally. Publishing still requires your approval.";
     if (ideas.length) ideas[0].status = "Video ready · waiting for your Publish button";
     persist();
     $("simpleTitle").textContent = title;
     $("simpleTitleEdit").value = title;
     $("simplePublish").disabled = false;
-    $("simpleStatus").textContent = "Your video is ready. Check the title below and press Publish when you are ready.";
-    status.textContent = "VIDEO READY · Waiting for your Publish button.";
-    $("saveAiStatus").textContent = "Video is ready to publish.";
+    $("simpleStatus").textContent = "Your Short is ready. Check the title below and press Publish when you are ready.";
+    status.textContent = "SHORT READY · Waiting for your Publish button.";
+    $("saveAiStatus").textContent = "Short is ready to publish.";
   } catch (error) {
     console.error("IGRIS one-click production failed during " + currentStep + ":", error);
     const detail = "Step: " + currentStep + " · " + (error && error.message ? error.message : "Unknown error");
     status.textContent = "One-click production failed: " + detail;
-    $("simpleStatus").textContent = "Could not finish the video: " + detail;
+    $("simpleStatus").textContent = "Could not finish the Short: " + detail;
     $("simplePublish").disabled = true;
-    $("simpleTitle").textContent = "Video not ready — fix the production error above";
+    $("simpleTitle").textContent = "Short not ready — fix the production error above";
     output.textContent = "IGRIS could not finish the package: " + error.message;
   } finally { buttons.forEach(button => button.disabled = false); }
 });
@@ -838,13 +838,13 @@ async function publishCurrentVideo(options = {}) {
   body.append("categoryId", window.igrisUploadCategoryId || youtubeCategoryForGenre($("genre").value));
   body.append("privacyStatus", privacyStatus);
   body.append("publicApproved", String(publicApproved));
-  status.textContent = "Uploading video. Keep this page open; large files may take time.";
+  status.textContent = "Uploading your Short. Keep this page open; large files may take time.";
   $("uploadVideo").disabled = true;
   try {
     const response = await fetch(IGRIS_API + "/api/videos/upload", { method: "POST", headers: { Authorization: "Bearer " + key }, body });
     const result = await response.json();
     if (!response.ok || !result.success) throw new Error(result.error || "Upload failed.");
-    status.textContent = "YouTube upload verified · Title: " + result.video.title + " · Description: " + (result.video.description ? "applied" : "empty") + " · Tags: " + ((result.video.tags || []).length) + " · " + result.video.privacyStatus + " · " + result.video.url + (result.thumbnailUploaded ? " · Thumbnail attached" : " · Thumbnail not attached (YouTube may require custom-thumbnail eligibility).");
+    status.textContent = "YouTube Short upload verified · Title: " + result.video.title + " · Description: " + (result.video.description ? "applied" : "empty") + " · Tags: " + ((result.video.tags || []).length) + " · " + result.video.privacyStatus + " · " + result.video.url + (result.thumbnailUploaded ? " · Thumbnail attached" : " · Thumbnail not attached (YouTube may require custom-thumbnail eligibility).");
     $("videoFile").value = "";
     window.igrisRenderedVideoFile = null;
     return result.video;
@@ -867,10 +867,10 @@ $("simpleGenerate").addEventListener("click", () => {
 $("simplePublish").addEventListener("click", async () => {
   const button = $("simplePublish");
   button.disabled = true;
-  $("simpleStatus").textContent = "Uploading your video to YouTube. Keep this page open.";
+  $("simpleStatus").textContent = "Uploading your Short to YouTube. Keep this page open.";
   const uploaded = await publishCurrentVideo();
   if (uploaded) {
-    $("simpleStatus").textContent = "Published successfully: " + uploaded.url + " (" + uploaded.privacyStatus + ")";
+    $("simpleStatus").textContent = "Short uploaded successfully: " + uploaded.url + " (" + uploaded.privacyStatus + ")";
     button.textContent = "PUBLISHED";
     button.disabled = true;
   } else {
