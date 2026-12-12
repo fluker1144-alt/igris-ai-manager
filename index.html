@@ -519,7 +519,7 @@ $("oneClickProduction").addEventListener("click", async () => {
   const status = $("oneClickStatus");
   const output = $("aiOutput");
   if (!key) { status.textContent = "Sign in with your owner Google account first."; return; }
-  const buttons = [$("oneClickProduction"), ...document.querySelectorAll("[data-ai-kind]")];
+  const buttons = [$("oneClickProduction"), $("simpleGenerate"), ...document.querySelectorAll("[data-ai-kind]")];
   buttons.forEach(button => button.disabled = true);
   try {
     status.textContent = "Step 1 of 2 · Checking popular YouTube videos in India...";
@@ -569,6 +569,8 @@ $("oneClickProduction").addEventListener("click", async () => {
     $("saveAiStatus").textContent = "Video is ready to publish.";
   } catch (error) {
     status.textContent = "One-click production failed: " + error.message;
+    $("simpleStatus").textContent = "Could not finish the video: " + error.message;
+    $("simpleReady").hidden = true;
     output.textContent = "IGRIS could not finish the package: " + error.message;
   } finally { buttons.forEach(button => button.disabled = false); }
 });
