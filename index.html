@@ -754,16 +754,7 @@ async function renderProductionAndAttach() {
     if (!response.ok) {
       let engineError = {};
       try { engineError = await response.json(); } catch (_) {}
-      if (engineError.code !== "CINEMATIC_ENGINE_NOT_CONFIGURED") {
-        throw new Error(engineError.error || "Cinematic video generation failed. No incomplete video will be uploaded.");
-      }
-      status.textContent = "Real cinematic engine is not connected. Using the free licensed-footage and narration fallback...";
-      response = await fetch(IGRIS_API + "/api/production/render-free", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: "Bearer " + key },
-        body: JSON.stringify({ title, content, language: $("language").value, format: "Shorts only", query: $("aiIdea").value.trim() || title })
-      });
-      productionMode = "licensed moving-footage Short with neural narration (not generative AI footage)";
+      throw new Error(engineError.error || "The genuine AI cinematic engine is unavailable. IGRIS will not substitute stock clips or a slideshow. No video was uploaded.");
     }
     if (!response.ok) { let e = {}; try { e = await response.json(); } catch (_) {} throw new Error(e.error || "Video render failed."); }
     const contentType = String(response.headers.get("content-type") || "").toLowerCase();
@@ -805,7 +796,7 @@ async function renderProductionAndAttach() {
     $("uploadTitle").value = title;
     if ($("simpleDescription")) $("simpleDescription").value = $("uploadDescription").value;
     if ($("simpleTags")) $("simpleTags").value = $("uploadTags").value;
-    status.textContent = productionMode + " ready (" + (videoBlob.size / 1048576).toFixed(1) + " MB). It is attached to the YouTube upload form.";
+    status.textContent = "AI-CINEMATIC SHORT READY (" + (videoBlob.size / 1048576).toFixed(1) + " MB). Vertical 9:16, 30–40 seconds; attached for owner review.";
     $("uploadStatus").textContent = "Rendered video attached. Choose visibility and explicitly approve public publishing if desired.";
   } catch (error) {
     status.textContent = "AI cinematic production error: " + error.message;
