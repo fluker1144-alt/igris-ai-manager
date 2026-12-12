@@ -547,7 +547,7 @@ async function wakeIgrisBackend(status) {
 function extractPackageSection(source, headingPattern) {
   const text = String(source || "").replace(/\r/g, "");
   const heading = new RegExp("^\\s*(?:#{1,6}\\s*)?(?:\\d+\\s*[.)-]?\\s*)?(?:" + headingPattern + ")\\s*:?\\s*(.*)$", "i");
-  const lines = text.split("\n").map(line => line.replace(/^\\s*\\*{1,2}\\s*|\\s*\\*{1,2}\\s*$/g, ""));
+  const lines = text.split("\n").map(line => line.replace(/^\s*\*{1,2}\s*|\s*\*{1,2}\s*$/g, ""));
   const start = lines.findIndex(line => heading.test(line));
   if (start < 0) return "";
   const first = lines[start].match(heading)?.[1] || "";
