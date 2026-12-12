@@ -154,7 +154,7 @@ footer{text-align:center;color:#a6a6a6;font-size:11px;padding:25px}
 <div class="stat"><div class="num" id="yt28Views">—</div><div class="muted">Views in returned 28-day report</div></div>
 </div>
 <p id="ytAnalyticsNote" class="muted">Analytics will appear here when available.</p>
-<button class="secondary" id="refreshYouTube">REFRESH YOUTUBE DATA</button>
+<div class="row"><button class="secondary" id="connectYouTube">CONNECT / RECONNECT YOUTUBE</button><button class="secondary" id="refreshYouTube">REFRESH YOUTUBE DATA</button></div>
 <div class="notice" style="margin-top:12px">
 Public publishing remains disabled unless you explicitly approve it. Connecting YouTube does not authorize automatic public uploads.
 </div>
@@ -424,6 +424,7 @@ async function loadYouTubeData() {
   }
 }
 
+$("connectYouTube").addEventListener("click", () => { window.location.href = IGRIS_API + "/auth/google"; });
 $("refreshYouTube").addEventListener("click", loadYouTubeData);
 loadYouTubeData();
 
