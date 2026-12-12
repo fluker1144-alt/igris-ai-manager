@@ -567,7 +567,7 @@ function youtubeCategoryForGenre(genre) {
   if (/travel|culture|history|vlog/.test(value)) return "22";
   return "24";
 }
-async function validateRenderedMp4(blob) {
+async function validateRenderedMp4(blob, requireShort = false) {
   if (!blob || blob.size < 20000) throw new Error("The renderer returned an empty or thumbnail-sized file, not a complete video.");
   const signature = new TextDecoder().decode(await blob.slice(4, 8).arrayBuffer());
   if (signature !== "ftyp") throw new Error("The renderer did not return a real MP4 file. Publishing is blocked.");
@@ -578,6 +578,7 @@ async function validateRenderedMp4(blob) {
       probe.preload = "metadata";
       probe.onloadedmetadata = () => {
         if (!Number.isFinite(probe.duration) || probe.duration < 5 || !probe.videoWidth || !probe.videoHeight) reject(new Error("The MP4 has no usable moving-video track or is too short."));
+        else if (requireShort && (probe.duration > 180 || probe.videoHeight <= probe.videoWidth)) reject(new Error("This output does not meet YouTube Shorts format: it must be portrait and no longer than 3 minutes."));
         else resolve();
       };
       probe.onerror = () => reject(new Error("The MP4 could not be decoded as a playable video."));
@@ -719,6 +720,11 @@ async function renderProductionAndAttach() {
   const key = localStorage.getItem("igrisSession") || "";
   const content = $("aiOutput").textContent.trim();
   const title = $("uploadTitle").value.trim() || "IGRIS Original Film";
+  const voiceMatchForFormat = content.match(/(?:COMPLETE VOICEOVER SCRIPT|VOICEOVER SCRIPT)\s*:?\s*([\s\S]*?)(?=\n\s*(?:7\.?\s*)?(?:FIVE YOUTUBE TITLE OPTIONS|YOUTUBE TITLE)|$)/i);
+  const voiceWordCount = (voiceMatchForFormat ? voiceMatchForFormat[1].trim().match(/\S+/g) : [])?.length || 0;
+  const requestedFormat = $("format").value;
+  const isShortOutput = /^\s*(youtube\s*)?shorts?\s*$/i.test(requestedFormat) || (/both/i.test(requestedFormat) && voiceWordCount <= 180);
+  window.igrisIsShortOutput = isShortOutput;
   const status = $("renderStatus");
   if (!key) { status.textContent = "Sign in with your owner Google account first."; return; }
   if (content.length < 100 || content === "AI output will appear here.") { status.textContent = "Generate a complete production package first."; return; }
@@ -772,7 +778,7 @@ async function renderProductionAndAttach() {
       } catch (creditError) { console.warn("Could not read stock attribution header:", creditError); }
     }
     const videoBlob = await response.blob();
-    await validateRenderedMp4(videoBlob);
+    await validateRenderedMp4(videoBlob, isShortOutput);
     const videoFile = new File([videoBlob], "igris-film.mp4", { type: "video/mp4" });
     window.igrisRenderedVideoFile = videoFile;
     try {
