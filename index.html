@@ -104,7 +104,7 @@ footer{text-align:center;color:#ffffff;font-size:11px;padding:25px}
 
 <section class="card">
 <h2>IGRIS AI PRODUCTION STUDIO</h2>
-<p class="muted">Real AI story, screenplay, metadata and scene-prompt generation. AI availability is checked from the secure backend; the API key stays private in Render.</p>
+<p class="muted">Free-first production: original AI script, openly licensed Wikimedia Commons video clips, AI narration, FFmpeg editing, thumbnail and YouTube upload. No paid GPU provider is required.</p>
 <label>Story concept</label>
 <textarea id="aiIdea" rows="4" maxlength="3000" style="width:100%;padding:12px;border-radius:9px;border:1px solid #000000;background:#000000;color:white;font:14px Arial" placeholder="Example: Sheru Bhai discovers a traitor inside his empire..."></textarea>
 <button id="oneClickProduction">ONE-CLICK CREATE + PUBLISH TO YOUTUBE</button>
@@ -120,16 +120,16 @@ footer{text-align:center;color:#ffffff;font-size:11px;padding:25px}
 </div>
 <div id="aiOutput" class="item" style="white-space:pre-wrap;line-height:1.55">AI output will appear here.</div>
 <div class="row"><button class="secondary" id="copyAiOutput">COPY AI OUTPUT</button><button class="secondary" id="saveAiOutput">SAVE TO PROJECTS</button></div>
-<div class="row"><button id="renderProduction">RENDER VIDEO + THUMBNAIL</button></div>
-<p id="renderStatus" class="muted">IGRIS requests real generated footage and spoken audio from its configured cloud media engine. No storyboard fallback is allowed. The engine is currently not configured until a compatible GPU endpoint is connected.</p>
+<div class="row"><button id="renderProduction">RENDER FREE STOCK FILM + NARRATION</button></div>
+<p id="renderStatus" class="muted">Free mode uses openly licensed stock video plus AI narration and FFmpeg editing. It is not fully AI-generated footage. A separate GPU engine is optional.</p>
 <div class="item" style="border:1px solid #ff3030;padding:12px;border-radius:10px;margin-top:10px">
 <strong style="color:#ff3030">FREE MEDIA ENGINE STATUS</strong>
 <p id="mediaEngineStatus" class="muted">Checking backend configuration...</p>
 <button class="secondary" id="checkMediaEngine" type="button">CHECK MEDIA ENGINE</button>
-<p class="muted">Free test options (open separately; these are not yet connected to one-click production):</p>
+<p class="muted">Optional external experiments (not required for the free production workflow):</p>
 <p><a href="https://huggingface.co/spaces/FrameAI4687/Omni-Video-Factory" target="_blank" rel="noopener" style="color:#ff3030">Try AI video generation</a></p>
 <p><a href="https://huggingface.co/spaces/yyash393/kokoro-tts-hindi-hinglish" target="_blank" rel="noopener" style="color:#ff3030">Try Hindi / Hinglish / English narration</a></p>
-<p class="muted">Free GPU access is limited (Hugging Face documents 5 minutes/day for free accounts on ZeroGPU). Long films and unlimited generation are not guaranteed.</p>
+<p class="muted">Stock clips are selected from Wikimedia Commons and their author/license credits are added to the YouTube description. Free text-to-speech depends on Microsoft Edge's online service availability.</p>
 </div>
 <img id="thumbnailPreview" alt="Generated IGRIS thumbnail" style="display:none;width:100%;border-radius:10px;border:1px solid #333;margin-top:10px">
 <a id="downloadThumbnail" style="display:none;color:#fff" download="igris-thumbnail.png">DOWNLOAD THUMBNAIL</a>
@@ -401,8 +401,8 @@ async function checkMediaEngine() {
     if (!response.ok || !health.success) throw new Error("Backend health check failed.");
     const configured = health.cinematicEngine === "Configured";
     out.textContent = configured
-      ? "Cinematic media engine is configured. Run a private test before public publishing."
-      : "Backend is online, but no cinematic media engine is connected. Real AI video generation and audio publishing are unavailable. No storyboard fallback will be used.";
+      ? "Optional AI video engine is configured. The free stock-footage + AI narration workflow is also available."
+      : "Backend is online. Optional generative GPU engine is not configured; free stock-footage + AI narration mode is available after the latest backend deployment.";
   } catch (error) {
     out.textContent = "Could not check the backend right now: " + error.message;
   } finally {
@@ -633,8 +633,17 @@ async function renderProductionAndAttach() {
     $("downloadThumbnail").href = thumbUrl;
     $("downloadThumbnail").style.display = "inline-block";
     status.textContent = "Step 2 of 2 · Requesting real cinematic footage and spoken narration from the cloud media engine...";
-    const response = await fetch(IGRIS_API + "/api/production/render", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + key }, body: JSON.stringify({ title, content, language: $("language").value }) });
-    if (!response.ok) { let e = {}; try { e = await response.json(); } catch (_) {} throw new Error(e.error || "Video render failed."); }
+    const response = await fetch(IGRIS_API + "/api/production/render-free", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + key }, body: JSON.stringify({ title, content, language: $("language").value, query: $("aiIdea").value.trim() || title }) });
+    if (!response.ok) { let e = {}; try { e = await response.json(); } catch (_) {} throw new Error(e.error || "Free stock video render failed."); }
+    const creditHeader = response.headers.get("X-IGRIS-Stock-Credits");
+    if (creditHeader) {
+      try {
+        const credits = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(creditHeader), c => c.charCodeAt(0))));
+        const creditText = credits.map(item => item.title + " — " + item.author + " (" + item.license + ") " + item.source).join("\n");
+        const description = $("uploadDescription");
+        description.value = (description.value + "\n\nStock footage credits:\n" + creditText).slice(0, 5000);
+      } catch (creditError) { console.warn("Could not read stock attribution header:", creditError); }
+    }
     const videoBlob = await response.blob();
     const videoFile = new File([videoBlob], "igris-film.mp4", { type: "video/mp4" });
     const transfer = new DataTransfer();
@@ -644,7 +653,7 @@ async function renderProductionAndAttach() {
     $("downloadRenderedVideo").href = videoUrl;
     $("downloadRenderedVideo").style.display = "inline-block";
     $("uploadTitle").value = title;
-    status.textContent = "AI cinematic MP4 with spoken audio ready (" + (videoBlob.size / 1048576).toFixed(1) + " MB). It is attached to the YouTube upload form.";
+    status.textContent = "Free stock-footage MP4 with AI narration ready (" + (videoBlob.size / 1048576).toFixed(1) + " MB). It is attached to the YouTube upload form.";
     $("uploadStatus").textContent = "Rendered video attached. Choose visibility and explicitly approve public publishing if desired.";
   } catch (error) {
     status.textContent = "AI cinematic production error: " + error.message;
