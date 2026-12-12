@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#080808">
+<meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="IGRIS">
@@ -11,10 +11,10 @@
 <link rel="icon" href="./igris-icon.svg" type="image/svg+xml">
 <title>IGRIS AI Manager</title>
 <style>
-:root{--bg:#080808;--panel:#151515;--line:#383838;--purple:#ff3030;--muted:#bdbdbd;--green:#ff3030}
+:root{--bg:#000000;--panel:#000000;--line:#000000;--purple:#ff3030;--muted:#ffffff;--green:#ff3030}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:#ffffff;font:15px Arial,sans-serif}
-header{padding:22px 16px;background:#101010;border-bottom:1px solid var(--line)}
+header{padding:22px 16px;background:#000000;border-bottom:1px solid var(--line)}
 header h1{margin:0;color:var(--purple);letter-spacing:5px;font-size:30px}
 header p{margin:6px 0 0;color:var(--muted);font-size:12px}
 main{max-width:900px;margin:auto;padding:14px}
@@ -22,22 +22,22 @@ main{max-width:900px;margin:auto;padding:14px}
 h2{font-size:17px;color:#ffffff;margin:0 0 13px}
 .muted{color:var(--muted);font-size:12px;line-height:1.5}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.stat{background:#202020;border-radius:10px;padding:12px}
+.stat{background:#000000;border-radius:10px;padding:12px}
 .num{font-size:26px;color:var(--purple);font-weight:bold}
 label{display:block;font-size:13px;margin:12px 0 5px}
-input,select,button{width:100%;padding:12px;border-radius:9px;border:1px solid #555555;background:#1c1c1c;color:white;font-size:14px}
-button{background:#d90000;border:0;font-weight:bold;margin-top:9px}
-button.secondary{background:#303030}
-button.danger{background:#8b0000}
+input,select,button{width:100%;padding:12px;border-radius:9px;border:1px solid #000000;background:#000000;color:white;font-size:14px}
+button{background:#ff3030;border:0;font-weight:bold;margin-top:9px}
+button.secondary{background:#000000}
+button.danger{background:#ff3030}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 .row button{flex:1;min-width:120px}
-.item{background:#1c1c1c;border:1px solid #444444;border-radius:10px;padding:12px;margin:10px 0}
+.item{background:#000000;border:1px solid #000000;border-radius:10px;padding:12px;margin:10px 0}
 .item h3{font-size:15px;margin:0 0 8px}
-.pill{display:inline-block;background:#292929;color:#ffffff;padding:4px 8px;border-radius:20px;font-size:11px;margin:3px}
-.notice{border-left:3px solid #ff3030;padding:10px;background:#1b1b1b;color:#ffffff;font-size:12px;line-height:1.5}
+.pill{display:inline-block;background:#000000;color:#ffffff;padding:4px 8px;border-radius:20px;font-size:11px;margin:3px}
+.notice{border-left:3px solid #ff3030;padding:10px;background:#000000;color:#ffffff;font-size:12px;line-height:1.5}
 .good{color:var(--green)}
 .hidden{display:none}
-footer{text-align:center;color:#a6a6a6;font-size:11px;padding:25px}
+footer{text-align:center;color:#ffffff;font-size:11px;padding:25px}
 @media(max-width:560px){main{padding:9px}.card{padding:14px}}
 </style>
 </head>
@@ -109,7 +109,7 @@ footer{text-align:center;color:#a6a6a6;font-size:11px;padding:25px}
 <p class="muted">Your key is used only for protected requests and is not saved in browser storage. Never share it in chat.</p>
 <p class="muted">Real AI story, screenplay, metadata and scene-prompt generation. AI availability is checked from the secure backend; the API key stays private in Render.</p>
 <label>Story concept</label>
-<textarea id="aiIdea" rows="4" maxlength="3000" style="width:100%;padding:12px;border-radius:9px;border:1px solid #555555;background:#1c1c1c;color:white;font:14px Arial" placeholder="Example: Sheru Bhai discovers a traitor inside his empire..."></textarea>
+<textarea id="aiIdea" rows="4" maxlength="3000" style="width:100%;padding:12px;border-radius:9px;border:1px solid #000000;background:#000000;color:white;font:14px Arial" placeholder="Example: Sheru Bhai discovers a traitor inside his empire..."></textarea>
 <button id="oneClickProduction">ONE-CLICK: CREATE COMPLETE PRODUCTION PACKAGE</button>
 <p class="muted">IGRIS checks India YouTube popular videos, then creates an original story, screenplay, scene prompts, voiceover script, complete description, SEO tags and thumbnail prompt. It then renders a storyboard MP4 and thumbnail automatically.</p>
 <p id="oneClickStatus" class="muted">Ready. One-click production generates your package, fills YouTube metadata, renders the storyboard MP4 and creates its thumbnail.</p>
@@ -171,9 +171,9 @@ Public publishing remains disabled unless you explicitly approve it. Connecting 
 <label>Video title (required)</label>
 <input id="uploadTitle" maxlength="100" placeholder="Enter video title">
 <label>Description</label>
-<textarea id="uploadDescription" maxlength="5000" rows="7" style="width:100%;padding:12px;border-radius:9px;border:1px solid #555555;background:#1c1c1c;color:white;font:14px Arial" placeholder="Complete YouTube description"></textarea>
+<textarea id="uploadDescription" maxlength="5000" rows="7" style="width:100%;padding:12px;border-radius:9px;border:1px solid #000000;background:#000000;color:white;font:14px Arial" placeholder="Complete YouTube description"></textarea>
 <label>SEO tags (comma-separated)</label>
-<textarea id="uploadTags" maxlength="500" rows="2" style="width:100%;padding:12px;border-radius:9px;border:1px solid #555555;background:#1c1c1c;color:white;font:14px Arial" placeholder="AI movie, cinematic story, Hindi film..."></textarea>
+<textarea id="uploadTags" maxlength="500" rows="2" style="width:100%;padding:12px;border-radius:9px;border:1px solid #000000;background:#000000;color:white;font:14px Arial" placeholder="AI movie, cinematic story, Hindi film..."></textarea>
 <label>Choose finished video file</label>
 <input id="videoFile" type="file" accept="video/*">
 <label>Upload visibility</label>
