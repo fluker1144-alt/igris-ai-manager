@@ -67,6 +67,12 @@ footer{text-align:center;color:#ffffff;font-size:11px;padding:25px}
   <div id="simpleReady">
     <p class="muted">VIDEO TITLE</p>
     <h3 id="simpleTitle" style="color:#ff3030;overflow-wrap:anywhere">Create a video first</h3>
+    <label for="simpleTitleEdit">YOUTUBE TITLE · REVIEW OR EDIT</label>
+    <input id="simpleTitleEdit" maxlength="100" placeholder="Your YouTube title">
+    <label for="simpleDescription">YOUTUBE DESCRIPTION · REVIEW OR EDIT</label>
+    <textarea id="simpleDescription" rows="6" maxlength="5000" style="width:100%;padding:12px;border-radius:9px;border:1px solid #383838;background:#151515;color:white;font:14px Arial" placeholder="Your video description, links, credits and hashtags"></textarea>
+    <label for="simpleTags">YOUTUBE TAGS</label>
+    <input id="simpleTags" maxlength="500" placeholder="Comma-separated search tags">
     <button id="simplePublish" disabled>PUBLISH TO YOUTUBE</button>
     <p class="muted">Publish becomes available when IGRIS has finished the MP4 and attached it here.</p>
   </div>
@@ -159,7 +165,10 @@ footer{text-align:center;color:#ffffff;font-size:11px;padding:25px}
 <p><a href="https://huggingface.co/spaces/yyash393/kokoro-tts-hindi-hinglish" target="_blank" rel="noopener" style="color:#ff3030">Try Hindi / Hinglish / English narration</a></p>
 <p class="muted">Stock clips are selected from Wikimedia Commons and their author/license credits are added to the YouTube description. Free text-to-speech depends on Microsoft Edge's online service availability.</p>
 </div>
-<img id="thumbnailPreview" alt="Generated IGRIS thumbnail" style="display:none;width:100%;border-radius:10px;border:1px solid #333;margin-top:10px">
+<h3 id="videoPreviewHeading" style="display:none;color:#ff3030;margin-top:16px">YOUR ACTUAL VIDEO · PLAY PREVIEW</h3>
+<video id="renderedVideoPreview" controls playsinline preload="metadata" style="display:none;width:100%;max-height:70vh;background:#000;border-radius:12px;border:1px solid #ff3030;margin-top:8px"></video>
+<h3 id="thumbnailHeading" style="display:none;color:#aaa;margin-top:16px">SEPARATE YOUTUBE THUMBNAIL</h3>
+<img id="thumbnailPreview" alt="Separate YouTube thumbnail" style="display:none;width:100%;border-radius:10px;border:1px solid #333;margin-top:10px">
 <a id="downloadThumbnail" style="display:none;color:#fff" download="igris-thumbnail.png">DOWNLOAD THUMBNAIL</a>
 <a id="downloadRenderedVideo" style="display:none;color:#fff" download="igris-film.mp4">DOWNLOAD RENDERED VIDEO</a><p id="saveAiStatus" class="muted">Generated work is not saved until you tap Save to Projects.</p>
 </section>
@@ -616,8 +625,11 @@ $("oneClickProduction").addEventListener("click", async () => {
     const descriptionParts = [parsedDescription, parsedHashtags].filter(Boolean);
     if (/^\s*(youtube\s*)?shorts?\s*$/i.test($("format").value) && !descriptionParts.join("\n").includes("#Shorts")) descriptionParts.push("#Shorts");
     if ($("uploadTitle")) $("uploadTitle").value = title;
+    if ($("simpleTitleEdit")) $("simpleTitleEdit").value = title;
     if ($("uploadDescription")) $("uploadDescription").value = descriptionParts.join("\n\n").slice(0, 5000);
+    if ($("simpleDescription")) $("simpleDescription").value = descriptionParts.join("\n\n").slice(0, 5000);
     if ($("uploadTags")) $("uploadTags").value = parsedTags.slice(0, 500);
+    if ($("simpleTags")) $("simpleTags").value = parsedTags.slice(0, 500);
     window.igrisUploadCategoryId = youtubeCategoryForGenre($("genre").value);
     ideas.unshift({ id: Date.now(), title, logline: "Trend-informed complete production package · " + new Date().toLocaleString(), genre: $("genre").value, language: $("language").value, format: $("format").value, content: result.text, trendContext, status: "Production package created; preparing video for your review" });
     persist();
@@ -632,6 +644,7 @@ $("oneClickProduction").addEventListener("click", async () => {
     if (ideas.length) ideas[0].status = "Video ready · waiting for your Publish button";
     persist();
     $("simpleTitle").textContent = title;
+    $("simpleTitleEdit").value = title;
     $("simplePublish").disabled = false;
     $("simpleStatus").textContent = "Your video is ready. Check the title below and press Publish when you are ready.";
     status.textContent = "VIDEO READY · Waiting for your Publish button.";
@@ -720,6 +733,7 @@ async function renderProductionAndAttach() {
     const thumbUrl = URL.createObjectURL(thumbBlob);
     $("thumbnailPreview").src = thumbUrl;
     $("thumbnailPreview").style.display = "block";
+    $("thumbnailHeading").style.display = "block";
     $("downloadThumbnail").href = thumbUrl;
     $("downloadThumbnail").style.display = "inline-block";
     status.textContent = "Step 2 of 2 · Checking the real cinematic engine...";
@@ -767,9 +781,14 @@ async function renderProductionAndAttach() {
     const productionHeader = response.headers.get("X-IGRIS-Production-Type");
     if (productionHeader) productionMode = productionHeader.replace(/-/g, " ");
     const videoUrl = URL.createObjectURL(videoBlob);
+    $("renderedVideoPreview").src = videoUrl;
+    $("renderedVideoPreview").style.display = "block";
+    $("videoPreviewHeading").style.display = "block";
     $("downloadRenderedVideo").href = videoUrl;
     $("downloadRenderedVideo").style.display = "inline-block";
     $("uploadTitle").value = title;
+    if ($("simpleDescription")) $("simpleDescription").value = $("uploadDescription").value;
+    if ($("simpleTags")) $("simpleTags").value = $("uploadTags").value;
     status.textContent = productionMode + " ready (" + (videoBlob.size / 1048576).toFixed(1) + " MB). It is attached to the YouTube upload form.";
     $("uploadStatus").textContent = "Rendered video attached. Choose visibility and explicitly approve public publishing if desired.";
   } catch (error) {
@@ -787,7 +806,12 @@ async function publishCurrentVideo(options = {}) {
   const automatic = options.automatic === true;
   const key = localStorage.getItem("igrisSession") || "";
   const file = window.igrisRenderedVideoFile || $("videoFile").files[0];
-  const title = $("uploadTitle").value.trim();
+  const title = ($("simpleTitleEdit")?.value || $("uploadTitle").value).trim();
+  $("uploadTitle").value = title;
+  const description = $("simpleDescription")?.value ?? $("uploadDescription").value;
+  const tags = $("simpleTags")?.value ?? $("uploadTags").value;
+  $("uploadDescription").value = description;
+  $("uploadTags").value = tags;
   const privacyStatus = $("uploadPrivacy").value;
   const status = $("uploadStatus");
   if (!key || !file || !title) { status.textContent = "Sign in, enter a title, and choose a video file."; return; }
@@ -801,8 +825,8 @@ async function publishCurrentVideo(options = {}) {
   body.append("video", file);
   if (window.igrisThumbnailBlob) body.append("thumbnail", window.igrisThumbnailBlob, "igris-thumbnail.png");
   body.append("title", title);
-  body.append("description", $("uploadDescription").value);
-  body.append("tags", $("uploadTags").value);
+  body.append("description", description);
+  body.append("tags", tags);
   body.append("categoryId", window.igrisUploadCategoryId || youtubeCategoryForGenre($("genre").value));
   body.append("privacyStatus", privacyStatus);
   body.append("publicApproved", String(publicApproved));
@@ -812,7 +836,7 @@ async function publishCurrentVideo(options = {}) {
     const response = await fetch(IGRIS_API + "/api/videos/upload", { method: "POST", headers: { Authorization: "Bearer " + key }, body });
     const result = await response.json();
     if (!response.ok || !result.success) throw new Error(result.error || "Upload failed.");
-    status.textContent = "Upload successful: " + result.video.title + " · " + result.video.privacyStatus + " · " + result.video.url + (result.thumbnailUploaded ? " · Thumbnail attached" : " · Thumbnail not attached (YouTube may have rejected it or none was supplied).");
+    status.textContent = "YouTube upload verified · Title: " + result.video.title + " · Description: " + (result.video.description ? "applied" : "empty") + " · Tags: " + ((result.video.tags || []).length) + " · " + result.video.privacyStatus + " · " + result.video.url + (result.thumbnailUploaded ? " · Thumbnail attached" : " · Thumbnail not attached (YouTube may require custom-thumbnail eligibility).");
     $("videoFile").value = "";
     window.igrisRenderedVideoFile = null;
     return result.video;
