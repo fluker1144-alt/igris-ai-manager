@@ -123,7 +123,12 @@ footer{text-align:center;color:#a6a6a6;font-size:11px;padding:25px}
 <button class="secondary" data-ai-kind="metadata">YOUTUBE SEO PACK</button>
 </div>
 <div id="aiOutput" class="item" style="white-space:pre-wrap;line-height:1.55">AI output will appear here.</div>
-<div class="row"><button class="secondary" id="copyAiOutput">COPY AI OUTPUT</button><button class="secondary" id="saveAiOutput">SAVE TO PROJECTS</button></div><p id="saveAiStatus" class="muted">Generated work is not saved until you tap Save to Projects.</p>
+<div class="row"><button class="secondary" id="copyAiOutput">COPY AI OUTPUT</button><button class="secondary" id="saveAiOutput">SAVE TO PROJECTS</button></div>
+<div class="row"><button id="renderProduction">RENDER VIDEO + THUMBNAIL</button></div>
+<p id="renderStatus" class="muted">Render creates a motion-storyboard MP4 from your generated scenes and a matching PNG thumbnail. It does not generate photorealistic AI footage or voice audio.</p>
+<img id="thumbnailPreview" alt="Generated IGRIS thumbnail" style="display:none;width:100%;border-radius:10px;border:1px solid #333;margin-top:10px">
+<a id="downloadThumbnail" style="display:none;color:#fff" download="igris-thumbnail.png">DOWNLOAD THUMBNAIL</a>
+<a id="downloadRenderedVideo" style="display:none;color:#fff" download="igris-film.mp4">DOWNLOAD RENDERED VIDEO</a><p id="saveAiStatus" class="muted">Generated work is not saved until you tap Save to Projects.</p>
 </section>
 
 <section class="card">
@@ -163,7 +168,7 @@ Public publishing remains disabled unless you explicitly approve it. Connecting 
 
 <section class="card">
 <h2>YOUTUBE VIDEO UPLOAD</h2>
-<p class="muted">Upload a finished video to your connected channel. Use the owner key in AI Production Studio. Private is the default. Public uploads require a separate confirmation.</p>
+<p class="muted">Render your storyboard above, then publish the generated MP4 here. Private is the default. Public uploads require a separate confirmation.</p>
 <label>Video title (required)</label>
 <input id="uploadTitle" maxlength="100" placeholder="Enter video title">
 <label>Description</label>
@@ -558,6 +563,45 @@ async function syncProjectsWithCloud() {
   }
 }
 $("syncProjects").addEventListener("click", syncProjectsWithCloud);
+
+
+$("renderProduction").addEventListener("click", async () => {
+  const key = $("ownerKey").value.trim();
+  const content = $("aiOutput").textContent.trim();
+  const title = $("uploadTitle").value.trim() || "IGRIS Original Film";
+  const status = $("renderStatus");
+  if (!key) { status.textContent = "Enter your private owner key first."; return; }
+  if (content.length < 100 || content === "AI output will appear here.") { status.textContent = "Generate a complete production package first."; return; }
+  const button = $("renderProduction");
+  button.disabled = true;
+  try {
+    status.textContent = "Step 1 of 2 · Creating PNG thumbnail...";
+    const thumbResponse = await fetch(IGRIS_API + "/api/production/thumbnail?title=" + encodeURIComponent(title) + "&prompt=" + encodeURIComponent(content.slice(0, 500)), { headers: { "x-igris-owner-key": key }, cache: "no-store" });
+    if (!thumbResponse.ok) { const e = await thumbResponse.json(); throw new Error(e.error || "Thumbnail generation failed."); }
+    const thumbBlob = await thumbResponse.blob();
+    const thumbUrl = URL.createObjectURL(thumbBlob);
+    $("thumbnailPreview").src = thumbUrl;
+    $("thumbnailPreview").style.display = "block";
+    $("downloadThumbnail").href = thumbUrl;
+    $("downloadThumbnail").style.display = "inline-block";
+    status.textContent = "Step 2 of 2 · Rendering MP4 storyboard...";
+    const response = await fetch(IGRIS_API + "/api/production/render", { method: "POST", headers: { "Content-Type": "application/json", "x-igris-owner-key": key }, body: JSON.stringify({ title, content }) });
+    if (!response.ok) { let e = {}; try { e = await response.json(); } catch (_) {} throw new Error(e.error || "Video render failed."); }
+    const videoBlob = await response.blob();
+    const videoFile = new File([videoBlob], "igris-film.mp4", { type: "video/mp4" });
+    const transfer = new DataTransfer();
+    transfer.items.add(videoFile);
+    $("videoFile").files = transfer.files;
+    const videoUrl = URL.createObjectURL(videoBlob);
+    $("downloadRenderedVideo").href = videoUrl;
+    $("downloadRenderedVideo").style.display = "inline-block";
+    $("uploadTitle").value = title;
+    status.textContent = "Rendered MP4 ready (" + (videoBlob.size / 1048576).toFixed(1) + " MB). It is attached to the YouTube upload form. Review it, then press Publish.";
+    $("uploadStatus").textContent = "Rendered video attached. Choose visibility and explicitly approve public publishing if desired.";
+  } catch (error) {
+    status.textContent = "Production render error: " + error.message;
+  } finally { button.disabled = false; }
+});
 
 $("uploadVideo").addEventListener("click", async () => {
   const key = $("ownerKey").value.trim();
