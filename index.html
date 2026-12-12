@@ -114,8 +114,8 @@ footer{text-align:center;color:#ffffff;font-size:11px;padding:25px}
 <p class="muted">Free-first production: original AI script, openly licensed Wikimedia Commons video clips, AI narration, FFmpeg editing, thumbnail and YouTube upload. No paid GPU provider is required.</p>
 <label>Story concept</label>
 <textarea id="aiIdea" rows="4" maxlength="3000" style="width:100%;padding:12px;border-radius:9px;border:1px solid #000000;background:#000000;color:white;font:14px Arial" placeholder="Example: Sheru Bhai discovers a traitor inside his empire..."></textarea>
-<button id="oneClickProduction">ONE-CLICK CREATE + PUBLISH TO YOUTUBE</button>
-<p class="muted">One click checks India YouTube trends, creates an original story and metadata, assembles openly licensed stock clips with AI narration using the free production route, prepares a thumbnail, then uploads to your connected YouTube channel. This is stock-footage editing, not fully AI-generated video. Publishing still requires this explicit button press.</p>
+<button id="oneClickProduction">ONE-CLICK CREATE VIDEO PACKAGE</button>
+<p class="muted">One click checks available India trend signals, creates an original story and SEO pack, assembles openly licensed stock clips with narration, and prepares a thumbnail. It does NOT upload. Review the finished video and press PUBLISH separately when you are ready. This free route uses licensed stock footage, not fully AI-generated cinematic footage.</p>
 <p id="oneClickStatus" class="muted">Ready. Free mode assembles licensed stock footage with AI narration. It does not claim to generate original AI footage.</p>
 <div class="row">
 <button class="secondary" data-ai-kind="story">GENERATE STORY</button>
@@ -180,7 +180,7 @@ No background auto-publishing: a video is published only when you press the clea
 
 <section class="card">
 <h2>YOUTUBE VIDEO UPLOAD</h2>
-<p class="muted">One-click publishing uses the generated MP4, title, description, SEO tags and thumbnail. Choose visibility before starting. Public is selected by default and will be published immediately.</p>
+<p class="muted">Review the generated MP4, title, description, tags and thumbnail. Nothing uploads until you press Publish. Public publishing asks for a second confirmation.</p>
 <label>Video title (required)</label>
 <input id="uploadTitle" maxlength="100" placeholder="Enter video title">
 <label>Description</label>
@@ -192,10 +192,10 @@ No background auto-publishing: a video is published only when you press the clea
 <label>Upload visibility</label>
 <select id="uploadPrivacy">
 <option value="private">Private — only you can view</option>
-<option value="public" selected>Public — publish immediately when I press Publish</option>
+<option value="public">Public — publish after confirmation</option>
 <option value="unlisted">Unlisted — link only</option>
 </select>
-<p class="muted">Your selected visibility is the publishing instruction. Pressing Publish uploads using that setting. Public means anyone can watch immediately.</p>
+<p class="muted">Private is the default. If you choose Public, IGRIS will ask you to confirm before uploading. Public means anyone can watch.</p>
 <button id="uploadVideo">PUBLISH VIDEO TO YOUTUBE</button>
 <p id="uploadStatus" class="muted">No upload started.</p>
 </section>
@@ -548,16 +548,13 @@ $("oneClickProduction").addEventListener("click", async () => {
     if (tagsMatch && $("uploadTags")) $("uploadTags").value = tagsMatch[1].trim().slice(0, 500);
     ideas.unshift({ id: Date.now(), title, logline: "Trend-informed complete production package · " + new Date().toLocaleString(), genre: $("genre").value, language: $("language").value, format: $("format").value, content: result.text, trendContext, status: "Production package created; upload in progress" });
     persist();
-    status.textContent = "AI package created. Generating real cinematic footage and spoken narration, then preparing YouTube upload...";
+    status.textContent = "AI package created. Building the free stock-footage video with narration and thumbnail...";
     await renderProductionAndAttach();
-    if (!$("videoFile").files[0]) throw new Error("Finished MP4 was not attached; publishing stopped.");
-    status.textContent = "Production ready. Uploading video and thumbnail to YouTube...";
-    const uploadedVideo = await publishCurrentVideo();
-    if (!uploadedVideo) throw new Error("YouTube upload did not complete. Check upload status below.");
-    if (ideas.length) ideas[0].status = "Published to YouTube";
+    if (!$("videoFile").files[0]) throw new Error("Finished MP4 was not attached; publishing is not available yet.");
+    if (ideas.length) ideas[0].status = "Video package ready · awaiting your publish approval";
     persist();
-    status.textContent = "DONE · Published to YouTube: " + uploadedVideo.url;
-    $("saveAiStatus").textContent = "Production package saved locally. Video uploaded to YouTube.";
+    status.textContent = "VIDEO READY · Review the title, description, thumbnail and MP4 below. Nothing has been uploaded. Press PUBLISH VIDEO TO YOUTUBE when you approve.";
+    $("saveAiStatus").textContent = "Production package saved locally. Video is ready for your review; it has not been uploaded.";
   } catch (error) {
     status.textContent = "One-click production failed: " + error.message;
     output.textContent = "IGRIS could not finish the package: " + error.message;
@@ -678,9 +675,13 @@ async function publishCurrentVideo() {
   const file = $("videoFile").files[0];
   const title = $("uploadTitle").value.trim();
   const privacyStatus = $("uploadPrivacy").value;
-  const publicApproved = privacyStatus === "public";
   const status = $("uploadStatus");
   if (!key || !file || !title) { status.textContent = "Sign in, enter a title, and choose a video file."; return; }
+  const publicApproved = privacyStatus === "public";
+  if (publicApproved && !window.confirm("Publish this video publicly now? Anyone on YouTube may be able to watch it.")) {
+    status.textContent = "Public publishing cancelled. Your video remains ready and has not been uploaded.";
+    return null;
+  }
   if (file.size > 512 * 1024 * 1024) { status.textContent = "File exceeds the 512 MB upload limit."; return; }
   const body = new FormData();
   body.append("video", file);
