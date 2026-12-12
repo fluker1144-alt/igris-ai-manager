@@ -787,7 +787,9 @@ async function renderProductionAndAttach() {
       $("videoFile").files = transfer.files;
     } catch (fileInputError) { console.warn("Browser file picker cannot mirror the generated file; IGRIS will upload the in-memory MP4.", fileInputError); }
     const productionHeader = response.headers.get("X-IGRIS-Production-Type");
+    const visualMode = response.headers.get("X-IGRIS-Visual-Mode");
     if (productionHeader) productionMode = productionHeader.replace(/-/g, " ");
+    if (visualMode) productionMode += " · visuals: " + visualMode.replace(/-/g, " ");
     const videoUrl = URL.createObjectURL(videoBlob);
     $("renderedVideoPreview").src = videoUrl;
     $("renderedVideoPreview").style.display = "block";
