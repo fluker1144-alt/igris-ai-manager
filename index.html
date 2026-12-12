@@ -1,3 +1,4 @@
+    if (tagsMatch && $("uploadTags")) $("uploadTags").value = tagsMatch[1].trim().slice(0, 500);
 
 <!DOCTYPE html>
 <html lang="en">
@@ -180,8 +181,8 @@ Public publishing remains disabled unless you explicitly approve it. Connecting 
 <label>Upload visibility</label>
 <select id="uploadPrivacy">
 <option value="private">Private — only you can view</option>
+<option value="public" selected>Public — publish immediately when I press Publish</option>
 <option value="unlisted">Unlisted — link only</option>
-<option value="public">Public — visible to everyone</option>
 </select>
 <p class="muted">Your selected visibility is the publishing instruction. Pressing Publish uploads using that setting. Public means anyone can watch immediately.</p>
 <button id="uploadVideo">PUBLISH VIDEO TO YOUTUBE</button>
@@ -500,10 +501,9 @@ $("oneClickProduction").addEventListener("click", async () => {
     output.textContent = result.text;
     window.igrisLastAiKind = "complete production package";
     const titleMatch = result.text.match(/(?:ORIGINAL TITLE|TITLE)\s*:?\s*([^\n]+)/i);
-    const descriptionMatch = result.text.match(/DESCRIPTION\s*:?\s*([\s\S]*?)(?=\n\s*(?:9\.?\s*TAGS|TAGS|HASHTAGS|THUMBNAIL PROMPT)\b)/i);
-    const title = titleMatch ? titleMatch[1].replace(/^\*+|\*+$/g, "").trim().slice(0, 100) : "IGRIS AI Original Film";
+    const descriptionMatch = result.text.match(/(?:^|\n)\s*8?\.?\s*DESCRIPTION\s*:?\s*([\s\S]*?)(?=\n\s*(?:9\.?\s*)?COMMA-SEPARATED TAGS|\n\s*TAGS\b|\n\s*10\.?\s*HASHTAGS)/i);
+    const tagsMatch = result.text.match(/(?:^|\n)\s*(?:9\.?\s*)?(?:COMMA-SEPARATED )?TAGS\s*:?\s*([^\n]+)/i);
     if (title && $("uploadTitle")) $("uploadTitle").value = title;
-    if (descriptionMatch && $("uploadDescription")) $("uploadDescription").value = descriptionMatch[1].trim().slice(0, 5000);\n    if (tagsMatch && $("uploadTags")) $("uploadTags").value = tagsMatch[1].replace(/^```.*$/gm, "").trim().slice(0, 500);
     ideas.unshift({ id: Date.now(), title, logline: "Trend-informed complete production package · " + new Date().toLocaleString(), genre: $("genre").value, language: $("language").value, format: $("format").value, content: result.text, trendContext, status: "Production package ready — video render required" });
     persist();
     status.textContent = "AI production package created. Rendering the MP4 and thumbnail now...";
@@ -617,7 +617,6 @@ $("uploadVideo").addEventListener("click", async () => {
   const publicApproved = privacyStatus === "public";
   const status = $("uploadStatus");
   if (!key || !file || !title) { status.textContent = "Enter your owner key, title, and choose a video file."; return; }
-  if (privacyStatus === "public" && !publicApproved) { status.textContent = "Tick the separate public publishing approval box first."; return; }
   if (file.size > 512 * 1024 * 1024) { status.textContent = "File exceeds the 512 MB upload limit."; return; }
   const body = new FormData();
   body.append("video", file);
