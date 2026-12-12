@@ -60,7 +60,7 @@ footer{text-align:center;color:#ffffff;font-size:11px;padding:25px}
 <main>
 <section class="card" id="simpleStudio">
   <h2>IGRIS AI</h2>
-  <p class="muted">IGRIS chooses a topic, writes the script, creates the video and prepares it for YouTube. You only review the video name and press Publish.</p>
+  <p class="muted">IGRIS creates vertical YouTube Shorts only. No long videos. Review the Short, title, description and tags before approving upload.</p>
   <button id="simpleConnect" class="secondary">CONNECT YOUTUBE</button>
   <button id="simpleGenerate">CREATE MY VIDEO</button>
   <p id="simpleStatus" class="muted">Connect your YouTube channel, then tap Create My Video.</p>
@@ -91,9 +91,7 @@ footer{text-align:center;color:#ffffff;font-size:11px;padding:25px}
 <h2>CHANNEL SETTINGS</h2>
 <label>Video format</label>
 <select id="format">
-<option>Both Shorts and long films</option>
-<option>Shorts</option>
-<option>Long cinematic films</option>
+<option selected>Shorts only</option>
 </select>
 <label>Language</label>
 <select id="language">
@@ -140,11 +138,11 @@ footer{text-align:center;color:#ffffff;font-size:11px;padding:25px}
 
 <section class="card" id="productionStudio">
 <h2>IGRIS AI PRODUCTION STUDIO</h2>
-<p class="muted">Free-first production: original script, licensed moving footage when available, or distinct licensed scene photographs animated with camera motion, AI narration, captions, thumbnail and YouTube upload. No paid GPU provider is required. This is not generative AI footage.</p>
+<p class="muted">SHORTS-ONLY ENGINE: vertical 9:16 videos using real licensed moving clips, neural narration and captions. No long videos or slideshow fallback. This is not text-to-video generation.</p>
 <label>Story concept</label>
 <textarea id="aiIdea" rows="4" maxlength="3000" style="width:100%;padding:12px;border-radius:9px;border:1px solid #000000;background:#000000;color:white;font:14px Arial" placeholder="Example: Sheru Bhai discovers a traitor inside his empire..."></textarea>
 <button id="oneClickProduction">ONE-CLICK CREATE VIDEO PACKAGE</button>
-<p class="muted">One click checks India trend signals and prepares the story, YouTube title, full description, tags, narration, scene visuals and MP4. Play the actual video preview below, review or edit its title and description, then press Publish yourself. IGRIS never uploads without your approval. Free mode uses licensed stock footage or animated licensed still images with narration; it is not generative AI cinema.</p>
+<p class="muted">One click creates a vertical 9:16 YouTube Short (up to 60 seconds), with real licensed moving clips, narration and captions. If suitable moving footage is unavailable, IGRIS stops instead of producing a still-image slideshow. Review the Short and metadata, then approve upload yourself.</p>
 <p id="oneClickStatus" class="muted">Ready. Free mode assembles licensed stock footage with AI narration. It does not claim to generate original AI footage.</p>
 <div class="row">
 <button class="secondary" data-ai-kind="story">GENERATE STORY</button>
@@ -172,7 +170,7 @@ footer{text-align:center;color:#ffffff;font-size:11px;padding:25px}
 <h3 id="thumbnailHeading" style="display:none;color:#aaa;margin-top:16px">SEPARATE YOUTUBE THUMBNAIL</h3>
 <img id="thumbnailPreview" alt="Separate YouTube thumbnail" style="display:none;width:100%;border-radius:10px;border:1px solid #333;margin-top:10px">
 <a id="downloadThumbnail" style="display:none;color:#fff" download="igris-thumbnail.png">DOWNLOAD THUMBNAIL</a>
-<a id="downloadRenderedVideo" style="display:none;color:#fff" download="igris-film.mp4">DOWNLOAD RENDERED VIDEO</a><p id="saveAiStatus" class="muted">Generated work is not saved until you tap Save to Projects.</p>
+<a id="downloadRenderedVideo" style="display:none;color:#fff" download="igris-youtube-short.mp4">DOWNLOAD RENDERED VIDEO</a><p id="saveAiStatus" class="muted">Generated work is not saved until you tap Save to Projects.</p>
 </section>
 
 <section class="card" id="ownerQueue">
@@ -242,7 +240,7 @@ catch{return defaultValue}
 
 let ideas=read("igris_v2_ideas",[]);
 let settings=read("igris_v2_settings",{
-format:"Both Shorts and long films",
+format:"Shorts only",
 language:"Hindi and English",
 genre:"AI decides",
 publishing:"Owner approval required — always"
@@ -255,9 +253,11 @@ return String(value).replace(/[&<>"']/g,c=>({
 }
 
 function saveSettings(){
-["format","language","genre","publishing"].forEach(id=>{
+["language","genre","publishing"].forEach(id=>{
 settings[id]=$(id).value;
 });
+settings.format="Shorts only";
+$("format").value="Shorts only";
 localStorage.setItem("igris_v2_settings",JSON.stringify(settings));
 $("settingsMsg").textContent="Settings saved successfully.";
 }
@@ -405,8 +405,10 @@ download(ideas.filter(x=>x.status==="Approved for production by owner"),"igris-a
 
 
 Object.keys(settings).forEach(id=>{
-if($(id))$(id).value=settings[id];
+if($(id))$(id).value=id==="format"?"Shorts only":settings[id];
 });
+settings.format="Shorts only";
+localStorage.setItem("igris_v2_settings",JSON.stringify(settings));
 
 render();
 
@@ -725,8 +727,9 @@ async function renderProductionAndAttach() {
   const title = $("uploadTitle").value.trim() || "IGRIS Original Film";
   const voiceMatchForFormat = content.match(/(?:COMPLETE VOICEOVER SCRIPT|VOICEOVER SCRIPT)\s*:?\s*([\s\S]*?)(?=\n\s*(?:7\.?\s*)?(?:FIVE YOUTUBE TITLE OPTIONS|YOUTUBE TITLE)|$)/i);
   const voiceWordCount = (voiceMatchForFormat ? voiceMatchForFormat[1].trim().match(/\S+/g) : [])?.length || 0;
-  const requestedFormat = $("format").value;
-  const isShortOutput = /^\s*(youtube\s*)?shorts?\s*$/i.test(requestedFormat) || (/both/i.test(requestedFormat) && voiceWordCount <= 180);
+  const requestedFormat = "Shorts only";
+  $("format").value = requestedFormat;
+  const isShortOutput = true;
   window.igrisIsShortOutput = isShortOutput;
   const status = $("renderStatus");
   if (!key) { status.textContent = "Sign in with your owner Google account first."; return; }
@@ -745,7 +748,7 @@ async function renderProductionAndAttach() {
     let response = await fetch(IGRIS_API + "/api/production/render", {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: "Bearer " + key },
-      body: JSON.stringify({ title, content, language: $("language").value, format: $("format").value })
+      body: JSON.stringify({ title, content, language: $("language").value, format: "Shorts only" })
     });
     let productionMode = "AI cinematic footage with spoken audio";
     if (!response.ok) {
@@ -758,9 +761,9 @@ async function renderProductionAndAttach() {
       response = await fetch(IGRIS_API + "/api/production/render-free", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: "Bearer " + key },
-        body: JSON.stringify({ title, content, language: $("language").value, format: $("format").value, query: $("aiIdea").value.trim() || title })
+        body: JSON.stringify({ title, content, language: $("language").value, format: "Shorts only", query: $("aiIdea").value.trim() || title })
       });
-      productionMode = "free licensed stock footage with spoken narration (not generated cinematic footage)";
+      productionMode = "licensed moving-footage Short with neural narration (not generative AI footage)";
     }
     if (!response.ok) { let e = {}; try { e = await response.json(); } catch (_) {} throw new Error(e.error || "Video render failed."); }
     const contentType = String(response.headers.get("content-type") || "").toLowerCase();
