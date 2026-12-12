@@ -391,7 +391,14 @@ async function loadYouTubeData() {
     status.textContent = "● Backend online · YouTube " + health.youtube + " · AI " + (health.ai || "Unknown") + " · Secure storage " + health.storage;
     status.className = "good";
 
-    const channelResponse = await fetch(IGRIS_API + "/api/channel", {cache:"no-store"});
+    const ownerKey = $("ownerKey").value.trim();
+    if (!ownerKey) {
+      status.textContent += " · Enter your owner key to load private channel data.";
+      channelBox.textContent = "Enter your owner key in AI Production Studio, then tap Refresh YouTube Data.";
+      return;
+    }
+    const authHeaders = { "x-igris-owner-key": ownerKey };
+    const channelResponse = await fetch(IGRIS_API + "/api/channel", { headers: authHeaders, cache:"no-store" });
     const channelData = await channelResponse.json();
     if (!channelResponse.ok || !channelData.success) {
       throw new Error(channelData.error || "Could not load YouTube channel");
@@ -403,7 +410,7 @@ async function loadYouTubeData() {
     $("ytViews").textContent = Number(channel.views || 0).toLocaleString();
     $("ytVideos").textContent = Number(channel.videoCount || 0).toLocaleString();
 
-    const analyticsResponse = await fetch(IGRIS_API + "/api/analytics", {cache:"no-store"});
+    const analyticsResponse = await fetch(IGRIS_API + "/api/analytics", { headers: authHeaders, cache:"no-store" });
     const analytics = await analyticsResponse.json();
     if (!analyticsResponse.ok || !analytics.success) {
       $("yt28Views").textContent = "—";
