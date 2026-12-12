@@ -741,12 +741,6 @@ async function renderProductionAndAttach() {
     if (!thumbResponse.ok) { const e = await thumbResponse.json(); throw new Error(e.error || "Thumbnail generation failed."); }
     const thumbBlob = await thumbResponse.blob();
     window.igrisThumbnailBlob = thumbBlob;
-    const thumbUrl = URL.createObjectURL(thumbBlob);
-    $("thumbnailPreview").src = thumbUrl;
-    $("thumbnailPreview").style.display = "block";
-    $("thumbnailHeading").style.display = "block";
-    $("downloadThumbnail").href = thumbUrl;
-    $("downloadThumbnail").style.display = "inline-block";
     status.textContent = "Step 2 of 2 · Checking the real cinematic engine...";
     let response = await fetch(IGRIS_API + "/api/production/render", {
       method: "POST",
@@ -782,6 +776,12 @@ async function renderProductionAndAttach() {
     }
     const videoBlob = await response.blob();
     await validateRenderedMp4(videoBlob, isShortOutput);
+    const thumbUrl = URL.createObjectURL(window.igrisThumbnailBlob);
+    $("thumbnailPreview").src = thumbUrl;
+    $("thumbnailPreview").style.display = "block";
+    $("thumbnailHeading").style.display = "block";
+    $("downloadThumbnail").href = thumbUrl;
+    $("downloadThumbnail").style.display = "inline-block";
     const videoFile = new File([videoBlob], "igris-film.mp4", { type: "video/mp4" });
     window.igrisRenderedVideoFile = videoFile;
     try {
