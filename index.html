@@ -580,7 +580,7 @@ async function validateRenderedMp4(blob, requireShort = false) {
       probe.preload = "metadata";
       probe.onloadedmetadata = () => {
         if (!Number.isFinite(probe.duration) || probe.duration < 5 || !probe.videoWidth || !probe.videoHeight) reject(new Error("The MP4 has no usable moving-video track or is too short."));
-        else if (requireShort && (probe.duration > 180 || probe.videoHeight <= probe.videoWidth)) reject(new Error("This output does not meet YouTube Shorts format: it must be portrait and no longer than 3 minutes."));
+        else if (requireShort && (probe.duration > 60 || probe.videoHeight <= probe.videoWidth)) reject(new Error("This output does not meet IGRIS Shorts format: it must be vertical 9:16 and no longer than 60 seconds."));
         else resolve();
       };
       probe.onerror = () => reject(new Error("The MP4 could not be decoded as a playable video."));
