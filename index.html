@@ -622,8 +622,8 @@ $("oneClickProduction").addEventListener("click", async () => {
     window.igrisLastAiKind = "complete production package";
     const parsedTitle = extractPackageSection(result.text, "ORIGINAL TITLE|TITLE").split("\n").map(line => line.trim()).find(Boolean) || "";
     const parsedDescription = extractPackageSection(result.text, "DESCRIPTION");
-    const parsedTags = extractPackageSection(result.text, "COMMA-SEPARATED TAGS|TAGS").split("\n")[0].trim();
-    const parsedHashtags = extractPackageSection(result.text, "HASHTAGS").split("\n").join(" ").trim();
+    const parsedTags = extractPackageSection(result.text, "COMMA-SEPARATED TAGS|TAGS").replace(/^\s*\(?\d+\s*[-–]\s*\d+\)?\s*/,"").split("\n").map(line => line.replace(/^\s*[-*]\s*/,"").trim()).filter(Boolean).join(", ");
+    const parsedHashtags = extractPackageSection(result.text, "HASHTAGS").replace(/^\s*\(?\d+\s*[-–]\s*\d+\)?\s*/,"").split("\n").map(line => line.trim()).filter(Boolean).join(" ");
     const title = parsedTitle.replace(/^["'_*#]+|["'_*#]+$/g, "").trim().slice(0, 100) || "IGRIS AI Original Film";
     const descriptionParts = [parsedDescription, parsedHashtags].filter(Boolean);
     if (/^\s*(youtube\s*)?shorts?\s*$/i.test($("format").value) && !descriptionParts.join("\n").includes("#Shorts")) descriptionParts.push("#Shorts");
