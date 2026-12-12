@@ -73,6 +73,8 @@ footer{text-align:center;color:#ffffff;font-size:11px;padding:25px}
     <textarea id="simpleDescription" rows="6" maxlength="5000" style="width:100%;padding:12px;border-radius:9px;border:1px solid #383838;background:#151515;color:white;font:14px Arial" placeholder="Your video description, links, credits and hashtags"></textarea>
     <label for="simpleTags">YOUTUBE TAGS</label>
     <input id="simpleTags" maxlength="500" placeholder="Comma-separated search tags">
+    <label for="simplePrivacy">UPLOAD VISIBILITY</label>
+    <select id="simplePrivacy"><option value="private">Private · only you</option><option value="unlisted">Unlisted · link only</option><option value="public">Public · everyone</option></select>
     <button id="simplePublish" disabled>PUBLISH TO YOUTUBE</button>
     <p class="muted">Publish becomes available when IGRIS has finished the MP4 and attached it here.</p>
   </div>
@@ -812,7 +814,8 @@ async function publishCurrentVideo(options = {}) {
   const tags = $("simpleTags")?.value ?? $("uploadTags").value;
   $("uploadDescription").value = description;
   $("uploadTags").value = tags;
-  const privacyStatus = $("uploadPrivacy").value;
+  const privacyStatus = $("simplePrivacy")?.value || $("uploadPrivacy").value;
+  $("uploadPrivacy").value = privacyStatus;
   const status = $("uploadStatus");
   if (!key || !file || !title) { status.textContent = "Sign in, enter a title, and choose a video file."; return; }
   const publicApproved = privacyStatus === "public";
