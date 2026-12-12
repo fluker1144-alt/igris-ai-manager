@@ -18,6 +18,7 @@ header{padding:22px 16px;background:#000000;border-bottom:1px solid var(--line)}
 header h1{margin:0;color:var(--purple);letter-spacing:5px;font-size:30px}
 header p{margin:6px 0 0;color:var(--muted);font-size:12px}
 main{max-width:900px;margin:auto;padding:14px}
+main>section:not(#simpleStudio){display:none!important}header #installApp,header #pwaStatus{display:none!important}#simpleStudio{margin-top:18px}#simpleGenerate,#simplePublish{font-size:17px;padding:17px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:17px;margin:14px 0}
 h2{font-size:17px;color:#ffffff;margin:0 0 13px}
 .muted{color:var(--muted);font-size:12px;line-height:1.5}
@@ -50,6 +51,18 @@ footer{text-align:center;color:#ffffff;font-size:11px;padding:25px}
 <p id="pwaStatus" class="muted">Install IGRIS on your phone for quick access.</p>
 </header>
 <main>
+<section class="card" id="simpleStudio">
+  <h2>IGRIS AI</h2>
+  <p class="muted">IGRIS chooses a topic, writes the script, creates the video and prepares it for YouTube. You only review the video name and press Publish.</p>
+  <button id="simpleConnect" class="secondary">CONNECT YOUTUBE</button>
+  <button id="simpleGenerate">CREATE MY VIDEO</button>
+  <p id="simpleStatus" class="muted">Connect your YouTube channel, then tap Create My Video.</p>
+  <div id="simpleReady" hidden>
+    <p class="muted">VIDEO TITLE</p>
+    <h3 id="simpleTitle" style="color:#ff3030;overflow-wrap:anywhere"></h3>
+    <button id="simplePublish">PUBLISH TO YOUTUBE</button>
+  </div>
+</section>
 <section class="card">
 <h2>COMMAND CENTER</h2>
 <div class="grid">
@@ -547,12 +560,13 @@ $("oneClickProduction").addEventListener("click", async () => {
     persist();
     status.textContent = "VIDEO READY · Uploading automatically to your connected YouTube channel...";
     $("saveAiStatus").textContent = "Production package saved locally. Uploading automatically now.";
-    const uploadedVideo = await publishCurrentVideo({ automatic: true });
-    if (!uploadedVideo) throw new Error("Automatic YouTube upload did not complete. See the upload status below and retry after fixing the reported issue.");
-    if (ideas.length) ideas[0].status = "Uploaded to YouTube · " + uploadedVideo.privacyStatus;
+    if (ideas.length) ideas[0].status = "Video ready · waiting for your Publish button";
     persist();
-    status.textContent = "DONE · Video uploaded to YouTube (" + uploadedVideo.privacyStatus + "): " + uploadedVideo.url;
-    $("saveAiStatus").textContent = "Video successfully uploaded to your YouTube channel.";
+    $("simpleTitle").textContent = title;
+    $("simpleReady").hidden = false;
+    $("simpleStatus").textContent = "Your video is ready. Check the title below and press Publish when you are ready.";
+    status.textContent = "VIDEO READY · Waiting for your Publish button.";
+    $("saveAiStatus").textContent = "Video is ready to publish.";
   } catch (error) {
     status.textContent = "One-click production failed: " + error.message;
     output.textContent = "IGRIS could not finish the package: " + error.message;
@@ -707,6 +721,27 @@ async function publishCurrentVideo(options = {}) {
   }
 }
 $("uploadVideo").addEventListener("click", publishCurrentVideo);
+
+$("simpleConnect").addEventListener("click", () => $("connectYouTube").click());
+$("simpleGenerate").addEventListener("click", () => {
+  $("simpleReady").hidden = true;
+  $("simpleStatus").textContent = "IGRIS is creating your script, video and thumbnail. Keep this page open.";
+  $("oneClickProduction").click();
+});
+$("simplePublish").addEventListener("click", async () => {
+  const button = $("simplePublish");
+  button.disabled = true;
+  $("simpleStatus").textContent = "Uploading your video to YouTube. Keep this page open.";
+  const uploaded = await publishCurrentVideo();
+  if (uploaded) {
+    $("simpleStatus").textContent = "Published successfully: " + uploaded.url + " (" + uploaded.privacyStatus + ")";
+    button.textContent = "PUBLISHED";
+    button.disabled = true;
+  } else {
+    $("simpleStatus").textContent = $("uploadStatus").textContent;
+    button.disabled = false;
+  }
+});
 
 
 </script>
