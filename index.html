@@ -115,7 +115,7 @@ footer{text-align:center;color:#ffffff;font-size:11px;padding:25px}
 <label>Story concept</label>
 <textarea id="aiIdea" rows="4" maxlength="3000" style="width:100%;padding:12px;border-radius:9px;border:1px solid #000000;background:#000000;color:white;font:14px Arial" placeholder="Example: Sheru Bhai discovers a traitor inside his empire..."></textarea>
 <button id="oneClickProduction">ONE-CLICK CREATE VIDEO PACKAGE</button>
-<p class="muted">One click checks available India trend signals, creates an original story and SEO pack, assembles openly licensed stock clips with narration, and prepares a thumbnail. It does NOT upload. Review the finished video and press PUBLISH separately when you are ready. This free route uses licensed stock footage, not fully AI-generated cinematic footage.</p>
+<p class="muted">One click checks India trend signals, creates the story and SEO pack, builds the video and thumbnail, then uploads it to your connected YouTube channel automatically. Private is the default. Choose Public below only when you want automatic public publishing. This free route uses licensed stock footage, not fully AI-generated cinematic footage.</p>
 <p id="oneClickStatus" class="muted">Ready. Free mode assembles licensed stock footage with AI narration. It does not claim to generate original AI footage.</p>
 <div class="row">
 <button class="secondary" data-ai-kind="story">GENERATE STORY</button>
@@ -551,10 +551,16 @@ $("oneClickProduction").addEventListener("click", async () => {
     status.textContent = "AI package created. Building the free stock-footage video with narration and thumbnail...";
     await renderProductionAndAttach();
     if (!$("videoFile").files[0]) throw new Error("Finished MP4 was not attached; publishing is not available yet.");
-    if (ideas.length) ideas[0].status = "Video package ready · awaiting your publish approval";
+    if (ideas.length) ideas[0].status = "Video ready · uploading automatically to YouTube";
     persist();
-    status.textContent = "VIDEO READY · Review the title, description, thumbnail and MP4 below. Nothing has been uploaded. Press PUBLISH VIDEO TO YOUTUBE when you approve.";
-    $("saveAiStatus").textContent = "Production package saved locally. Video is ready for your review; it has not been uploaded.";
+    status.textContent = "VIDEO READY · Uploading automatically to your connected YouTube channel...";
+    $("saveAiStatus").textContent = "Production package saved locally. Uploading automatically now.";
+    const uploadedVideo = await publishCurrentVideo({ automatic: true });
+    if (!uploadedVideo) throw new Error("Automatic YouTube upload did not complete. See the upload status below and retry after fixing the reported issue.");
+    if (ideas.length) ideas[0].status = "Uploaded to YouTube · " + uploadedVideo.privacyStatus;
+    persist();
+    status.textContent = "DONE · Video uploaded to YouTube (" + uploadedVideo.privacyStatus + "): " + uploadedVideo.url;
+    $("saveAiStatus").textContent = "Video successfully uploaded to your YouTube channel.";
   } catch (error) {
     status.textContent = "One-click production failed: " + error.message;
     output.textContent = "IGRIS could not finish the package: " + error.message;
@@ -670,7 +676,8 @@ $("renderProduction").addEventListener("click", renderProductionAndAttach);
 if ($("checkMediaEngine")) $("checkMediaEngine").addEventListener("click", checkMediaEngine);
 checkMediaEngine();
 
-async function publishCurrentVideo() {
+async function publishCurrentVideo(options = {}) {
+  const automatic = options.automatic === true;
   const key = sessionStorage.getItem("igrisSession") || "";
   const file = $("videoFile").files[0];
   const title = $("uploadTitle").value.trim();
@@ -678,7 +685,7 @@ async function publishCurrentVideo() {
   const status = $("uploadStatus");
   if (!key || !file || !title) { status.textContent = "Sign in, enter a title, and choose a video file."; return; }
   const publicApproved = privacyStatus === "public";
-  if (publicApproved && !window.confirm("Publish this video publicly now? Anyone on YouTube may be able to watch it.")) {
+  if (publicApproved && !automatic && !window.confirm("Publish this video publicly now? Anyone on YouTube may be able to watch it.")) {
     status.textContent = "Public publishing cancelled. Your video remains ready and has not been uploaded.";
     return null;
   }
