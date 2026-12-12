@@ -138,11 +138,11 @@ footer{text-align:center;color:#ffffff;font-size:11px;padding:25px}
 
 <section class="card" id="productionStudio">
 <h2>IGRIS AI PRODUCTION STUDIO</h2>
-<p class="muted">Free-first production: original AI script, openly licensed Wikimedia Commons video clips, AI narration, FFmpeg editing, thumbnail and YouTube upload. No paid GPU provider is required.</p>
+<p class="muted">Free-first production: original script, licensed moving footage when available, or distinct licensed scene photographs animated with camera motion, AI narration, captions, thumbnail and YouTube upload. No paid GPU provider is required. This is not generative AI footage.</p>
 <label>Story concept</label>
 <textarea id="aiIdea" rows="4" maxlength="3000" style="width:100%;padding:12px;border-radius:9px;border:1px solid #000000;background:#000000;color:white;font:14px Arial" placeholder="Example: Sheru Bhai discovers a traitor inside his empire..."></textarea>
 <button id="oneClickProduction">ONE-CLICK CREATE VIDEO PACKAGE</button>
-<p class="muted">One click checks India trend signals and prepares the story, SEO pack, video and thumbnail. Review everything, then press Publish yourself. IGRIS never uploads without your approval. Free mode uses licensed stock footage with AI narration, not fully AI-generated cinematic footage.</p>
+<p class="muted">One click checks India trend signals and prepares the story, YouTube title, full description, tags, narration, scene visuals and MP4. Play the actual video preview below, review or edit its title and description, then press Publish yourself. IGRIS never uploads without your approval. Free mode uses licensed stock footage or animated licensed still images with narration; it is not generative AI cinema.</p>
 <p id="oneClickStatus" class="muted">Ready. Free mode assembles licensed stock footage with AI narration. It does not claim to generate original AI footage.</p>
 <div class="row">
 <button class="secondary" data-ai-kind="story">GENERATE STORY</button>
@@ -547,7 +547,7 @@ async function wakeIgrisBackend(status) {
 function extractPackageSection(source, headingPattern) {
   const text = String(source || "").replace(/\r/g, "");
   const heading = new RegExp("^\\s*(?:#{1,6}\\s*)?(?:\\d+\\s*[.)-]?\\s*)?(?:" + headingPattern + ")\\s*:?\\s*(.*)$", "i");
-  const lines = text.split("\n");
+  const lines = text.split("\n").map(line => line.replace(/^\\s*\\*{1,2}\\s*|\\s*\\*{1,2}\\s*$/g, ""));
   const start = lines.findIndex(line => heading.test(line));
   if (start < 0) return "";
   const first = lines[start].match(heading)?.[1] || "";
