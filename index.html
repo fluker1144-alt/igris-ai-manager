@@ -604,7 +604,7 @@ async function renderProductionAndAttach() {
     $("downloadThumbnail").href = thumbUrl;
     $("downloadThumbnail").style.display = "inline-block";
     status.textContent = "Step 2 of 2 · Generating original AI cinematic footage and spoken narration...";
-    const response = await fetch(IGRIS_API + "/api/production/render", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + key }, body: JSON.stringify({ title, content }) });
+    const response = await fetch(IGRIS_API + "/api/production/render", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + key }, body: JSON.stringify({ title, content, language: $("language").value }) });
     if (!response.ok) { let e = {}; try { e = await response.json(); } catch (_) {} throw new Error(e.error || "Video render failed."); }
     const videoBlob = await response.blob();
     const videoFile = new File([videoBlob], "igris-film.mp4", { type: "video/mp4" });
