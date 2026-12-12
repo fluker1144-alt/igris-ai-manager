@@ -104,9 +104,6 @@ footer{text-align:center;color:#ffffff;font-size:11px;padding:25px}
 
 <section class="card">
 <h2>IGRIS AI PRODUCTION STUDIO</h2>
-<label>IGRIS owner key (also used for uploads)</label>
-<input id="ownerKey" type="password" autocomplete="off" placeholder="Enter your private owner key">
-<p class="muted">Your key is used only for protected requests and is not saved in browser storage. Never share it in chat.</p>
 <p class="muted">Real AI story, screenplay, metadata and scene-prompt generation. AI availability is checked from the secure backend; the API key stays private in Render.</p>
 <label>Story concept</label>
 <textarea id="aiIdea" rows="4" maxlength="3000" style="width:100%;padding:12px;border-radius:9px;border:1px solid #000000;background:#000000;color:white;font:14px Arial" placeholder="Example: Sheru Bhai discovers a traitor inside his empire..."></textarea>
@@ -138,7 +135,7 @@ footer{text-align:center;color:#ffffff;font-size:11px;padding:25px}
 
 <section class="card">
 <h2>PROJECT BACKUP AND SYNC</h2>
-<p class="muted">Back up your projects privately to Supabase and restore them on another device. Enter your owner key in AI Production Studio first.</p>
+<p class="muted">Back up your projects privately to Supabase and restore them on another device. Sign in with your owner Google account first.</p>
 <div class="row">
 <button class="secondary" id="syncProjects">SYNC PROJECTS TO SECURE CLOUD</button>
 <button class="secondary" id="exportQueue">EXPORT ALL IDEAS</button>
@@ -383,6 +380,13 @@ if($(id))$(id).value=settings[id];
 render();
 
 const IGRIS_API = "https://igris-ai-backend.onrender.com";
+(function restoreIgrisSession() {
+  const match = location.hash.match(/(?:^#|&)igris_session=([^&]+)/);
+  if (match) {
+    sessionStorage.setItem("igrisSession", decodeURIComponent(match[1]));
+    history.replaceState(null, "", location.pathname + location.search);
+  }
+})();
 
 async function loadYouTubeData() {
   const status = $("ytConnection");
@@ -397,13 +401,13 @@ async function loadYouTubeData() {
     status.textContent = "● Backend online · YouTube " + health.youtube + " · AI " + (health.ai || "Unknown") + " · Secure storage " + health.storage;
     status.className = "good";
 
-    const ownerKey = $("ownerKey").value.trim();
-    if (!ownerKey) {
-      status.textContent += " · Enter your owner key to load private channel data.";
-      channelBox.textContent = "Enter your owner key in AI Production Studio, then tap Refresh YouTube Data.";
+    const sessionToken = sessionStorage.getItem("igrisSession") || "";
+    if (!sessionToken) {
+      status.textContent += " · Sign in with your owner Google account to load private channel data.";
+      channelBox.textContent = "Tap Sign in with Google, then refresh YouTube data.";
       return;
     }
-    const authHeaders = { "x-igris-owner-key": ownerKey };
+    const authHeaders = { Authorization: "Bearer " + sessionToken };
     const channelResponse = await fetch(IGRIS_API + "/api/channel", { headers: authHeaders, cache:"no-store" });
     const channelData = await channelResponse.json();
     if (!channelResponse.ok || !channelData.success) {
@@ -437,6 +441,7 @@ async function loadYouTubeData() {
   }
 }
 
+$("connectYouTube").textContent = "SIGN IN WITH GOOGLE";
 $("connectYouTube").addEventListener("click", () => { window.location.href = IGRIS_API + "/auth/google"; });
 $("refreshYouTube").addEventListener("click", loadYouTubeData);
 loadYouTubeData();
@@ -444,17 +449,17 @@ loadYouTubeData();
 
 document.querySelectorAll("[data-ai-kind]").forEach(button => {
   button.addEventListener("click", async () => {
-    const key = $("ownerKey").value.trim();
+    const key = sessionStorage.getItem("igrisSession") || "";
     const idea = $("aiIdea").value.trim();
     const output = $("aiOutput");
-    if (!key) { output.textContent = "Enter your IGRIS owner key above first."; return; }
+    if (!key) { output.textContent = "Sign in with your owner Google account first."; return; }
     if (!idea) { output.textContent = "Enter a story concept first."; return; }
     document.querySelectorAll("[data-ai-kind]").forEach(b => b.disabled = true);
     output.textContent = "IGRIS is generating your content. Please wait...";
     try {
       const response = await fetch(IGRIS_API + "/api/ai/generate", {
         method: "POST",
-        headers: { "Content-Type": "application/json", "x-igris-owner-key": key },
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + key },
         body: JSON.stringify({ kind: button.dataset.aiKind, idea, language: $("language").value, format: $("format").value, genre: $("genre").value })
       });
       const result = await response.json();
@@ -469,10 +474,10 @@ document.querySelectorAll("[data-ai-kind]").forEach(button => {
   });
 });
 $("oneClickProduction").addEventListener("click", async () => {
-  const key = $("ownerKey").value.trim();
+  const key = sessionStorage.getItem("igrisSession") || "";
   const status = $("oneClickStatus");
   const output = $("aiOutput");
-  if (!key) { status.textContent = "Enter your private owner key above first."; return; }
+  if (!key) { status.textContent = "Sign in with your owner Google account first."; return; }
   const buttons = [$("oneClickProduction"), ...document.querySelectorAll("[data-ai-kind]")];
   buttons.forEach(button => button.disabled = true);
   try {
@@ -480,7 +485,7 @@ $("oneClickProduction").addEventListener("click", async () => {
     let trendContext = "Trend feed unavailable; create a fresh original idea based on broad audience interests.";
     let suggestedIdea = $("aiIdea").value.trim();
     try {
-      const trendResponse = await fetch(IGRIS_API + "/api/trends", { headers: { "x-igris-owner-key": key }, cache: "no-store" });
+      const trendResponse = await fetch(IGRIS_API + "/api/trends", { headers: { Authorization: "Bearer " + key }, cache: "no-store" });
       const trendData = await trendResponse.json();
       if (trendResponse.ok && trendData.success && trendData.trends.length) {
         trendContext = trendData.trends.slice(0, 12).map((item, index) => (index + 1) + ". " + item.title + " | category " + item.categoryId + " | views " + item.views).join("\n");
@@ -491,7 +496,7 @@ $("oneClickProduction").addEventListener("click", async () => {
     output.textContent = "IGRIS AI is building your production package. Keep this page open...";
     const response = await fetch(IGRIS_API + "/api/ai/generate", {
       method: "POST",
-      headers: { "Content-Type": "application/json", "x-igris-owner-key": key },
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + key },
       body: JSON.stringify({ kind: "complete", idea: suggestedIdea || "Choose a strong original story concept based on the current India YouTube trend signals.", language: $("language").value, format: $("format").value, genre: $("genre").value, trendContext })
     });
     const result = await response.json();
@@ -535,13 +540,13 @@ $("saveAiOutput").addEventListener("click", () => {
 
 
 async function syncProjectsWithCloud() {
-  const key = $("ownerKey").value.trim();
+  const key = sessionStorage.getItem("igrisSession") || "";
   const status = $("cloudSyncStatus");
   if (!key) { status.textContent = "Enter your owner key in AI Production Studio first."; return; }
   $("syncProjects").disabled = true;
   status.textContent = "Connecting to your private project backup...";
   try {
-    const headers = { "x-igris-owner-key": key };
+    const headers = { Authorization: "Bearer " + key };
     const remoteResponse = await fetch(IGRIS_API + "/api/projects", { headers, cache: "no-store" });
     const remote = await remoteResponse.json();
     if (!remoteResponse.ok || !remote.success) throw new Error(remote.error || "Could not load cloud projects.");
@@ -551,7 +556,7 @@ async function syncProjectsWithCloud() {
     const combined = [...merged.values()].sort((a,b) => Number(b.id) - Number(a.id)).slice(0,100);
     const saveResponse = await fetch(IGRIS_API + "/api/projects", {
       method: "PUT",
-      headers: { "Content-Type": "application/json", "x-igris-owner-key": key },
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + key },
       body: JSON.stringify({ projects: combined })
     });
     const saved = await saveResponse.json();
@@ -559,7 +564,7 @@ async function syncProjectsWithCloud() {
     ideas = combined;
     localStorage.setItem("igris_v2_ideas", JSON.stringify(ideas));
     render();
-    status.textContent = "Secure cloud sync complete · " + ideas.length + " projects backed up. You can restore them on another device using the same owner key.";
+    status.textContent = "Secure cloud sync complete · " + ideas.length + " projects backed up. You can restore them on another device using the same Google account.";
   } catch (error) {
     status.textContent = "Cloud sync unavailable: " + error.message + " Your local projects are unchanged.";
   } finally {
@@ -570,11 +575,11 @@ $("syncProjects").addEventListener("click", syncProjectsWithCloud);
 
 
 $("renderProduction").addEventListener("click", async () => {
-  const key = $("ownerKey").value.trim();
+  const key = sessionStorage.getItem("igrisSession") || "";
   const content = $("aiOutput").textContent.trim();
   const title = $("uploadTitle").value.trim() || "IGRIS Original Film";
   const status = $("renderStatus");
-  if (!key) { status.textContent = "Enter your private owner key first."; return; }
+  if (!key) { status.textContent = "Sign in with your owner Google account first."; return; }
   if (content.length < 100 || content === "AI output will appear here.") { status.textContent = "Generate a complete production package first."; return; }
   const button = $("renderProduction");
   button.disabled = true;
@@ -582,7 +587,7 @@ $("renderProduction").addEventListener("click", async () => {
     status.textContent = "Step 1 of 2 · Creating PNG thumbnail...";
     const thumbPromptMatch = content.match(/THUMBNAIL PROMPT\s*:?\s*([\s\S]*?)(?=\n\s*(?:12\.?\s*)?FINAL PRODUCTION CHECKLIST\b)/i);
     const thumbPrompt = thumbPromptMatch ? thumbPromptMatch[1].trim().slice(0, 500) : content.slice(0, 500);
-    const thumbResponse = await fetch(IGRIS_API + "/api/production/thumbnail?title=" + encodeURIComponent(title) + "&prompt=" + encodeURIComponent(thumbPrompt), { headers: { "x-igris-owner-key": key }, cache: "no-store" });
+    const thumbResponse = await fetch(IGRIS_API + "/api/production/thumbnail?title=" + encodeURIComponent(title) + "&prompt=" + encodeURIComponent(thumbPrompt), { headers: { Authorization: "Bearer " + key }, cache: "no-store" });
     if (!thumbResponse.ok) { const e = await thumbResponse.json(); throw new Error(e.error || "Thumbnail generation failed."); }
     const thumbBlob = await thumbResponse.blob();
     window.igrisThumbnailBlob = thumbBlob;
@@ -592,7 +597,7 @@ $("renderProduction").addEventListener("click", async () => {
     $("downloadThumbnail").href = thumbUrl;
     $("downloadThumbnail").style.display = "inline-block";
     status.textContent = "Step 2 of 2 · Rendering MP4 storyboard...";
-    const response = await fetch(IGRIS_API + "/api/production/render", { method: "POST", headers: { "Content-Type": "application/json", "x-igris-owner-key": key }, body: JSON.stringify({ title, content }) });
+    const response = await fetch(IGRIS_API + "/api/production/render", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + key }, body: JSON.stringify({ title, content }) });
     if (!response.ok) { let e = {}; try { e = await response.json(); } catch (_) {} throw new Error(e.error || "Video render failed."); }
     const videoBlob = await response.blob();
     const videoFile = new File([videoBlob], "igris-film.mp4", { type: "video/mp4" });
@@ -611,13 +616,13 @@ $("renderProduction").addEventListener("click", async () => {
 });
 
 $("uploadVideo").addEventListener("click", async () => {
-  const key = $("ownerKey").value.trim();
+  const key = sessionStorage.getItem("igrisSession") || "";
   const file = $("videoFile").files[0];
   const title = $("uploadTitle").value.trim();
   const privacyStatus = $("uploadPrivacy").value;
   const publicApproved = privacyStatus === "public";
   const status = $("uploadStatus");
-  if (!key || !file || !title) { status.textContent = "Enter your owner key, title, and choose a video file."; return; }
+  if (!key || !file || !title) { status.textContent = "Sign in, enter a title, and choose a video file."; return; }
   if (file.size > 512 * 1024 * 1024) { status.textContent = "File exceeds the 512 MB upload limit."; return; }
   const body = new FormData();
   body.append("video", file);
@@ -630,7 +635,7 @@ $("uploadVideo").addEventListener("click", async () => {
   status.textContent = "Uploading video. Keep this page open; large files may take time.";
   $("uploadVideo").disabled = true;
   try {
-    const response = await fetch(IGRIS_API + "/api/videos/upload", { method: "POST", headers: { "x-igris-owner-key": key }, body });
+    const response = await fetch(IGRIS_API + "/api/videos/upload", { method: "POST", headers: { Authorization: "Bearer " + key }, body });
     const result = await response.json();
     if (!response.ok || !result.success) throw new Error(result.error || "Upload failed.");
     status.textContent = "Upload successful: " + result.video.title + " · " + result.video.privacyStatus + " · " + result.video.url + (result.thumbnailUploaded ? " · Thumbnail attached" : " · Thumbnail not attached (YouTube may have rejected it or none was supplied).");
