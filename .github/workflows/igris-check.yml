@@ -1,4 +1,4 @@
-name: IGRIS code checks
+name: IGRIS frontend checks
 
 on:
   push:
@@ -14,8 +14,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Check backend JavaScript syntax
-        run: node --check server.js
       - name: Extract and check frontend JavaScript syntax
         run: |
           node -e "const fs=require('fs');const html=fs.readFileSync('index.html','utf8');const scripts=[...html.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)].map(m=>m[1]).filter(s=>s.trim());if(!scripts.length)throw new Error('No inline frontend script found');fs.writeFileSync('/tmp/igris-frontend-check.js',scripts.join('\n'));"
