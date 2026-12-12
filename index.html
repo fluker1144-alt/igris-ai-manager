@@ -398,7 +398,7 @@ async function loadYouTubeData() {
     const healthResponse = await fetch(IGRIS_API + "/api/health", {cache:"no-store"});
     if (!healthResponse.ok) throw new Error("Backend health check failed");
     const health = await healthResponse.json();
-    status.textContent = "● Backend online · YouTube " + health.youtube + " · AI " + (health.ai || "Unknown") + " · Secure storage " + health.storage;
+    status.textContent = "● Backend online · YouTube " + health.youtube + " · AI " + (health.ai || "Unknown") + " · Secure storage " + health.storage + " · Cinematic engine " + (health.cinematicEngine || "Not configured");
     status.className = "good";
 
     const sessionToken = sessionStorage.getItem("igrisSession") || "";
@@ -512,7 +512,7 @@ $("oneClickProduction").addEventListener("click", async () => {
     if (tagsMatch && $("uploadTags")) $("uploadTags").value = tagsMatch[1].trim().slice(0, 500);
     ideas.unshift({ id: Date.now(), title, logline: "Trend-informed complete production package · " + new Date().toLocaleString(), genre: $("genre").value, language: $("language").value, format: $("format").value, content: result.text, trendContext, status: "Production package created; upload in progress" });
     persist();
-    status.textContent = "AI package created. Rendering the MP4 and thumbnail, then publishing to YouTube...";
+    status.textContent = "AI package created. Generating real cinematic footage and spoken narration, then preparing YouTube upload...";
     await renderProductionAndAttach();
     if (!$("videoFile").files[0]) throw new Error("Finished MP4 was not attached; publishing stopped.");
     status.textContent = "Production ready. Uploading video and thumbnail to YouTube...";
@@ -603,7 +603,7 @@ async function renderProductionAndAttach() {
     $("thumbnailPreview").style.display = "block";
     $("downloadThumbnail").href = thumbUrl;
     $("downloadThumbnail").style.display = "inline-block";
-    status.textContent = "Step 2 of 2 · Rendering MP4 storyboard...";
+    status.textContent = "Step 2 of 2 · Generating original AI cinematic footage and spoken narration...";
     const response = await fetch(IGRIS_API + "/api/production/render", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + key }, body: JSON.stringify({ title, content }) });
     if (!response.ok) { let e = {}; try { e = await response.json(); } catch (_) {} throw new Error(e.error || "Video render failed."); }
     const videoBlob = await response.blob();
@@ -615,10 +615,10 @@ async function renderProductionAndAttach() {
     $("downloadRenderedVideo").href = videoUrl;
     $("downloadRenderedVideo").style.display = "inline-block";
     $("uploadTitle").value = title;
-    status.textContent = "Rendered MP4 ready (" + (videoBlob.size / 1048576).toFixed(1) + " MB). It is attached to the YouTube upload form. Review it, then press Publish.";
+    status.textContent = "AI cinematic MP4 with spoken audio ready (" + (videoBlob.size / 1048576).toFixed(1) + " MB). It is attached to the YouTube upload form.";
     $("uploadStatus").textContent = "Rendered video attached. Choose visibility and explicitly approve public publishing if desired.";
   } catch (error) {
-    status.textContent = "Production render error: " + error.message;
+    status.textContent = "AI cinematic production error: " + error.message;
     throw error;
   } finally { button.disabled = false; }
 }
