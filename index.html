@@ -523,6 +523,27 @@ document.querySelectorAll("[data-ai-kind]").forEach(button => {
     }
   });
 });
+async function wakeIgrisBackend(status) {
+  let lastError = "Backend did not respond.";
+  for (let attempt = 1; attempt <= 6; attempt++) {
+    try {
+      status.textContent = "Waking the free IGRIS server · connection check " + attempt + " of 6...";
+      const response = await fetch(IGRIS_API + "/api/health", {
+        cache: "no-store",
+        signal: AbortSignal.timeout(15000)
+      });
+      if (!response.ok) throw new Error("Backend returned HTTP " + response.status);
+      const health = await response.json();
+      if (!health.success) throw new Error("Backend health check was not successful.");
+      return health;
+    } catch (error) {
+      lastError = error && error.message ? error.message : "Network connection failed";
+      if (attempt < 6) await new Promise(resolve => setTimeout(resolve, 5000));
+    }
+  }
+  throw new Error("IGRIS server could not be reached after waking it. " + lastError + ". Please wait a minute and retry.");
+}
+
 $("oneClickProduction").addEventListener("click", async () => {
   const key = localStorage.getItem("igrisSession") || "";
   const status = $("oneClickStatus");
@@ -530,8 +551,11 @@ $("oneClickProduction").addEventListener("click", async () => {
   if (!key) { status.textContent = "Sign in with your owner Google account first."; return; }
   const buttons = [$("oneClickProduction"), $("simpleGenerate"), ...document.querySelectorAll("[data-ai-kind]")];
   buttons.forEach(button => button.disabled = true);
+  let currentStep = "connecting to the IGRIS server";
   try {
-    status.textContent = "Step 1 of 2 · Checking popular YouTube videos in India...";
+    const health = await wakeIgrisBackend(status);
+    currentStep = "checking India trend signals";
+    status.textContent = "Step 1 of 3 · Checking popular YouTube videos in India...";
     let trendContext = "Trend feed unavailable; create a fresh original idea based on broad audience interests.";
     let suggestedIdea = $("aiIdea").value.trim();
     try {
@@ -542,7 +566,8 @@ $("oneClickProduction").addEventListener("click", async () => {
         if (!suggestedIdea) suggestedIdea = "Invent an original, high-retention cinematic YouTube story inspired by broad themes currently popular in India. Do not copy any trending video. Use the channel genre and original characters.";
       }
     } catch (trendError) { console.warn("Trend feed unavailable:", trendError); }
-    status.textContent = "Step 2 of 2 · Creating the complete story, screenplay, scenes, voiceover and YouTube pack...";
+    currentStep = "creating the AI script and YouTube package";
+    status.textContent = "Step 2 of 3 · Creating the complete story, screenplay, scenes, voiceover and YouTube pack...";
     output.textContent = "IGRIS AI is building your production package. Keep this page open...";
     const response = await fetch(IGRIS_API + "/api/ai/generate", {
       method: "POST",
@@ -562,7 +587,8 @@ $("oneClickProduction").addEventListener("click", async () => {
     if (tagsMatch && $("uploadTags")) $("uploadTags").value = tagsMatch[1].trim().slice(0, 500);
     ideas.unshift({ id: Date.now(), title, logline: "Trend-informed complete production package · " + new Date().toLocaleString(), genre: $("genre").value, language: $("language").value, format: $("format").value, content: result.text, trendContext, status: "Production package created; preparing video for your review" });
     persist();
-    status.textContent = "AI package created. Building the free stock-footage video with narration and thumbnail...";
+    currentStep = "rendering the video, narration and thumbnail";
+    status.textContent = "Step 3 of 3 · Building the free stock-footage video with narration and thumbnail...";
     await renderProductionAndAttach();
     if (!$("videoFile").files[0]) throw new Error("Finished MP4 was not attached; publishing is not available yet.");
     if (ideas.length) ideas[0].status = "Video ready · waiting for owner approval";
@@ -577,8 +603,10 @@ $("oneClickProduction").addEventListener("click", async () => {
     status.textContent = "VIDEO READY · Waiting for your Publish button.";
     $("saveAiStatus").textContent = "Video is ready to publish.";
   } catch (error) {
-    status.textContent = "One-click production failed: " + error.message;
-    $("simpleStatus").textContent = "Could not finish the video: " + error.message;
+    console.error("IGRIS one-click production failed during " + currentStep + ":", error);
+    const detail = "Step: " + currentStep + " · " + (error && error.message ? error.message : "Unknown error");
+    status.textContent = "One-click production failed: " + detail;
+    $("simpleStatus").textContent = "Could not finish the video: " + detail;
     $("simplePublish").disabled = true;
     $("simpleTitle").textContent = "Video not ready — fix the production error above";
     output.textContent = "IGRIS could not finish the package: " + error.message;
