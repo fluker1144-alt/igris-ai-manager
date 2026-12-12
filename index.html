@@ -64,10 +64,11 @@ footer{text-align:center;color:#ffffff;font-size:11px;padding:25px}
   <button id="simpleConnect" class="secondary">CONNECT YOUTUBE</button>
   <button id="simpleGenerate">CREATE MY VIDEO</button>
   <p id="simpleStatus" class="muted">Connect your YouTube channel, then tap Create My Video.</p>
-  <div id="simpleReady" hidden>
+  <div id="simpleReady">
     <p class="muted">VIDEO TITLE</p>
-    <h3 id="simpleTitle" style="color:#ff3030;overflow-wrap:anywhere"></h3>
-    <button id="simplePublish">PUBLISH TO YOUTUBE</button>
+    <h3 id="simpleTitle" style="color:#ff3030;overflow-wrap:anywhere">Create a video first</h3>
+    <button id="simplePublish" disabled>PUBLISH TO YOUTUBE</button>
+    <p class="muted">Publish becomes available when IGRIS has finished the MP4 and attached it here.</p>
   </div>
 </section>
 <section class="card">
@@ -571,14 +572,15 @@ $("oneClickProduction").addEventListener("click", async () => {
     if (ideas.length) ideas[0].status = "Video ready · waiting for your Publish button";
     persist();
     $("simpleTitle").textContent = title;
-    $("simpleReady").hidden = false;
+    $("simplePublish").disabled = false;
     $("simpleStatus").textContent = "Your video is ready. Check the title below and press Publish when you are ready.";
     status.textContent = "VIDEO READY · Waiting for your Publish button.";
     $("saveAiStatus").textContent = "Video is ready to publish.";
   } catch (error) {
     status.textContent = "One-click production failed: " + error.message;
     $("simpleStatus").textContent = "Could not finish the video: " + error.message;
-    $("simpleReady").hidden = true;
+    $("simplePublish").disabled = true;
+    $("simpleTitle").textContent = "Video not ready — fix the production error above";
     output.textContent = "IGRIS could not finish the package: " + error.message;
   } finally { buttons.forEach(button => button.disabled = false); }
 });
@@ -753,7 +755,8 @@ $("uploadVideo").addEventListener("click", publishCurrentVideo);
 
 $("simpleConnect").addEventListener("click", () => $("connectYouTube").click());
 $("simpleGenerate").addEventListener("click", () => {
-  $("simpleReady").hidden = true;
+  $("simplePublish").disabled = true;
+  $("simpleTitle").textContent = "Creating your video...";
   $("simpleStatus").textContent = "IGRIS is creating your script, video and thumbnail. Keep this page open.";
   $("oneClickProduction").click();
 });
