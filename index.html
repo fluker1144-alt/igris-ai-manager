@@ -431,7 +431,7 @@ async function checkMediaEngine() {
 (function restoreIgrisSession() {
   const match = location.hash.match(/(?:^#|&)igris_session=([^&]+)/);
   if (match) {
-    sessionStorage.setItem("igrisSession", decodeURIComponent(match[1]));
+    localStorage.setItem("igrisSession", decodeURIComponent(match[1]));
     history.replaceState(null, "", location.pathname + location.search);
   }
 })();
@@ -449,7 +449,7 @@ async function loadYouTubeData() {
     status.textContent = "● Backend online · YouTube " + health.youtube + " · AI " + (health.ai || "Unknown") + " · Secure storage " + health.storage + " · Cinematic engine " + (health.cinematicEngine || "Not configured");
     status.className = "good";
 
-    const sessionToken = sessionStorage.getItem("igrisSession") || "";
+    const sessionToken = localStorage.getItem("igrisSession") || "";
     if (!sessionToken) {
       status.textContent += " · Sign in with your owner Google account to load private channel data.";
       channelBox.textContent = "Tap Sign in with Google, then refresh YouTube data.";
@@ -459,6 +459,7 @@ async function loadYouTubeData() {
     const channelResponse = await fetch(IGRIS_API + "/api/channel", { headers: authHeaders, cache:"no-store" });
     const channelData = await channelResponse.json();
     if (!channelResponse.ok || !channelData.success) {
+      if (channelResponse.status === 401) localStorage.removeItem("igrisSession");
       throw new Error(channelData.error || "Could not load YouTube channel");
     }
 
@@ -497,7 +498,7 @@ loadYouTubeData();
 
 document.querySelectorAll("[data-ai-kind]").forEach(button => {
   button.addEventListener("click", async () => {
-    const key = sessionStorage.getItem("igrisSession") || "";
+    const key = localStorage.getItem("igrisSession") || "";
     const idea = $("aiIdea").value.trim();
     const output = $("aiOutput");
     if (!key) { output.textContent = "Sign in with your owner Google account first."; return; }
@@ -522,7 +523,7 @@ document.querySelectorAll("[data-ai-kind]").forEach(button => {
   });
 });
 $("oneClickProduction").addEventListener("click", async () => {
-  const key = sessionStorage.getItem("igrisSession") || "";
+  const key = localStorage.getItem("igrisSession") || "";
   const status = $("oneClickStatus");
   const output = $("aiOutput");
   if (!key) { status.textContent = "Sign in with your owner Google account first."; return; }
@@ -601,7 +602,7 @@ $("saveAiOutput").addEventListener("click", () => {
 
 
 async function syncProjectsWithCloud() {
-  const key = sessionStorage.getItem("igrisSession") || "";
+  const key = localStorage.getItem("igrisSession") || "";
   const status = $("cloudSyncStatus");
   if (!key) { status.textContent = "Enter your owner key in AI Production Studio first."; return; }
   $("syncProjects").disabled = true;
@@ -636,7 +637,7 @@ $("syncProjects").addEventListener("click", syncProjectsWithCloud);
 
 
 async function renderProductionAndAttach() {
-  const key = sessionStorage.getItem("igrisSession") || "";
+  const key = localStorage.getItem("igrisSession") || "";
   const content = $("aiOutput").textContent.trim();
   const title = $("uploadTitle").value.trim() || "IGRIS Original Film";
   const status = $("renderStatus");
@@ -712,7 +713,7 @@ checkMediaEngine();
 
 async function publishCurrentVideo(options = {}) {
   const automatic = options.automatic === true;
-  const key = sessionStorage.getItem("igrisSession") || "";
+  const key = localStorage.getItem("igrisSession") || "";
   const file = $("videoFile").files[0];
   const title = $("uploadTitle").value.trim();
   const privacyStatus = $("uploadPrivacy").value;
